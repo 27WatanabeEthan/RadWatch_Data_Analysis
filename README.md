@@ -1,8 +1,7 @@
-# Sample GitLab Project
+# RadWatch Spectral Analysis
 
-This sample project shows how a project in GitLab looks for demonstration purposes. It contains issues, merge requests and Markdown files in many branches,
-named and filled with lorem ipsum.
+This is the repository for all analysis code and documentation related to spectroscopy for the RadWatch program.
 
-You can look around to get an idea how to structure your project and, when done, you can safely delete this project.
+The [program website](htttps://radwatch.berkeley.edu) has more general information about all of our activities.
 
-[Learn more about creating GitLab projects.](https://docs.gitlab.com/ee/gitlab-basics/create-project.html)
+We focus on spectral analysis of gamma sectra collected using HPGe, NaI, and CsI detectors. The code maintained in this repository is used to extract information about activity from background sources, and some common man-made sources seen as part of our overall background. We also apply these same methods for looking at heavy metal concentrations in samples using a neutron activation process. More information and tenchincal details can be found on our website.
