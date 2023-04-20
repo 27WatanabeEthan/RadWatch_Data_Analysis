@@ -23,12 +23,12 @@ class Efficiency(object):
     Currently only plots the Efficiency versus Energy data and the fitted curve.
 
     Use cases:
-    
+
         - apply polinomial fit to input energies
     """
 
     def __init__(self,source_energies=[],eff=None,eff_unc=None):
-        
+
         # type assumptions are made at various points - so we are explicitely fixing the type here
         if type(source_energies)==type([]):
             self.energy = source_energies
@@ -51,10 +51,10 @@ class Efficiency(object):
         self.fit_lower = []
         self.fit_upper = []
 
-    def normal(self, x): 
+    def normal(self, x):
         return np.log(x/1461)
 
-    def func3(self, x): 
+    def func3(self, x):
         func_value = (self.z[0]*self.normal(x)**4)+\
                      (self.z[1]*self.normal(x)**3)+\
                      (self.z[2]*self.normal(x)**2)+\
@@ -78,7 +78,7 @@ class Efficiency(object):
         else:
             return np.mean(func_values)-np.std(func_values)
 
-    def new_func(self, x): 
+    def new_func(self, x):
         return np.exp(self.func3(x))
 
     def new_func_upper(self, x):
@@ -333,15 +333,30 @@ def calculate_concentration(dataframes,name_in,name_out,flux,irr_start,irr_stop,
             iso_A0 = iso_A - 1
 
             x_val = xsec_data(iso_name, iso_A0)
+            try:
+                nuclide = Isotope(df['isotopes'].iloc[i])
+                initial = Isotope(iso_name+str(iso_A0))
+                isotope = IsotopeQuantity(nuclide, date=specs[ispec].start_time, bq=df[name_in].iloc[i])
 
-            nuclide = Isotope(df['isotopes'].iloc[i])
-            initial = Isotope(iso_name+str(iso_A0))
+                ni = NeutronIrradiation(irr_start, irr_stop, n_cm2_s=flux)
+                init_comp = ni.activate(x_val, initial=initial, activated=isotope)
+                #print("Decay const: ",isotope.decay_const)
+                #print(init_comp)
+                #print("Atoms",init_comp.atoms_at(date=None))
+                #print("Atom",init_comp.isotope.A)
+                #print("mass",init_comp.isotope.A*init_comp.atoms_at()/6.03e24)
+                mass = init_comp.isotope.A*init_comp.atoms_at()/6.03e24
+                #concentrations.append(init_comp.g_at(irr_start))
+                concentrations.append(mass)
+            except Exception as e: #edited
+                print('Error')
+                print(e)
+                print(initial.is_stable,initial.half_life)
+                print(df['isotopes'].iloc[i], iso_A0)
+                concentrations.append(0)
+                pass
 
-            isotope = IsotopeQuantity(nuclide, date=specs[ispec].start_time, bq=df[name_in].iloc[i])
-            ni = NeutronIrradiation(irr_start, irr_stop, n_cm2_s=flux)
-            init_comp = ni.activate(x_val, initial=initial, activated=isotope)
 
-            concentrations.append(init_comp.g_at(irr_start))
         df[name_out] = concentrations
     return dataframes
 
