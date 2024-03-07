@@ -55,7 +55,8 @@ class ROI(object):
         E_scale = (dEhigh - dElow) / (high - low) #m
         E_shift = dEhigh - high * E_scale #b
 
-        new_peak_energy = lambda E: int(E) - (E_shift + (E_scale * int(E)))
+        #new_peak_energy = lambda E: int(E) - (E_shift + (E_scale * int(E)))
+        new_peak_energy = lambda E: int(float(E)) - (E_shift + (E_scale * int(float(E)))) #dani update 3/5/2024
         for peak_energy in self.roi_pars:
             self.roi_pars[f'{peak_energy}'][0] = int(round(new_peak_energy(peak_energy)))
             print(str(peak_energy) + "keV peak changed to " + str(int(round(new_peak_energy(peak_energy)))) + "keV")
