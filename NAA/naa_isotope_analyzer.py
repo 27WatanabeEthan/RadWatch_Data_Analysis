@@ -1,6 +1,4 @@
 import numpy as np
-#import naa_csv_reader
-#import naa_csv_maker
 import naa_isotope_verifier
 import naa_peak_effects
 import naa_background
@@ -12,34 +10,40 @@ from operator import itemgetter
 import importlib
 importlib.reload(naa_background)
 
-#def naa_isotope_analyzer(filename):
-def naa_isotope_analyzer(energies,half_life_cut=0,branching_ratio_cut=0,deltae=2.0,total_peaks_cut=0.5):
 
-    #gets rid of 511 keV peak due to annihilation.
-    try:
-        annihilation_peak = np.full(energies.shape,511.0)
-        peak_mask = np.isclose(energies,annihilation_peak,atol=deltae)
-        energies = np.array(energies)[~peak_mask]
-#        for i in range(len(energies)):
-#            if np.isclose(energies[i],511,atol=1) == True:
-#                energies.remove(energies[i])
-    except:
-        print("Failed to remove annihilation peak.")
-        pass
+# def naa_isotope_analyzer(filename):
+def naa_isotope_analyzer(energies, half_life_cut=0, branching_ratio_cut=0, deltae=2.0, total_peaks_cut=0.5, verbose=True):
+    # I got rid of this because the way we verify isotopes is by getting the 
+    # number of peaks from nndc and that includes the 511 keV peak that some
+    # isotopes emit. For example, Cu-64. - Gilder
+#     # gets rid of 511 keV peak due to annihilation.
+#     try:
+#         annihilation_peak = np.full(energies.shape,511.0)
+#         peak_mask = np.isclose(energies,annihilation_peak,atol=deltae)
+#         energies = np.array(energies)[~peak_mask]
+# #        for i in range(len(energies)):
+# #            if np.isclose(energies[i],511,atol=1) == True:
+# #                energies.remove(energies[i])
+#     except:
+#         print("Failed to remove annihilation peak.")
+#         pass
 
-    #checks to see if any of the peaks are due to background radiation.
+    # Creates a list of background isotopes
+    printed_background_isotopes = []
     background_isotopes = []
     background_isotopes_energy = []
     background_isotopes_br = []
     for i in range(len(energies)):
         e_background_isotopes, e_background_energy, e_background_br = naa_background.background(energies[i],deltae)
+        if not e_background_isotopes == []:
+            printed_background_isotopes.append(e_background_isotopes)
         background_isotopes.append(e_background_isotopes)
         background_isotopes_energy.append(e_background_energy)
         background_isotopes_br.append(e_background_br)
-
-    print("Backround isotopes", background_isotopes)
-    #checks to see if any of the peaks are due to single escape peaks,
-    #double escape peaks, and sum peaks.
+    if verbose:
+        print("Backround isotopes:", printed_background_isotopes)
+    # checks to see if any of the peaks are due to single escape peaks,
+    # double escape peaks, and sum peaks.
     peak_effects_info = naa_peak_effects.peak_effects(energies.tolist(),deltae)
 
     escape_peaks = []
@@ -59,38 +63,42 @@ def naa_isotope_analyzer(energies,half_life_cut=0,branching_ratio_cut=0,deltae=2
                     escape_peaks.append('DE from ' + str(energies[origin_index_de[k]]) + ' keV peak')
         else:
             escape_peaks.append('None')
-    print(energies)
+    if verbose:
+        print(f"Energies: {energies}")
 
-    #queries the nndc database from the module Becquerel for the isotopes
-    #associated with every energy from the energy list.
+    # queries the nndc database from the module Becquerel for the isotopes
+    # associated with every energy from the energy list.
     nndc_info = []
     hl_range = (half_life_cut, None)
+    print("Connecting to NNDC...")
     for i in range(len(energies)):
-        energy_range = [energies[i]-1, energies[i]+7]
-        nndc_info.append(nndc.fetch_decay_radiation(t_range=hl_range, i_range=(1, None), type='Gamma', e_range=energy_range))
+        energy_range = [energies[i]-deltae, energies[i]+deltae]
+        nndc_info.append(nndc.fetch_decay_radiation(t_range=hl_range, i_range=(branching_ratio_cut, None), e_range=energy_range))
 
-    #checks to see if the 'parents' of the isotopes returned by the Becquerel
-    #module are naturally occuring isotopes.
+    # checks to see if the 'parents' of the isotopes returned by the Becquerel
+    # module are naturally occuring isotopes.
     all_nndc_info_verified_isotope, all_nndc_info_verified_energy, all_nndc_info_verified_br = naa_isotope_verifier.isotope_verifier(nndc_info)
-    print("Possible isotopes", all_nndc_info_verified_isotope)
-    print("Possible isotope br", all_nndc_info_verified_br)
+    if verbose:
+        print("Possible isotopes:", all_nndc_info_verified_isotope)
 
-    nndc_info_verified_isotope =[]
-    nndc_info_verified_energy = []
-    nndc_info_verified_br =[]
+    nndc_info_verified_isotope = all_nndc_info_verified_isotope
+    nndc_info_verified_energy = all_nndc_info_verified_energy
+    nndc_info_verified_br = all_nndc_info_verified_br
 
-    #removes isotopes with low branching ratios before tallying how many times it appears in the verified list of isotopes
-    for i in range(len(all_nndc_info_verified_isotope)):
-        nndc_info_verified_isotope.append([])
-        nndc_info_verified_energy.append([])
-        nndc_info_verified_br.append([])
-        for j in range(len(all_nndc_info_verified_isotope[i])):
-            if all_nndc_info_verified_br[i][j]>branching_ratio_cut:
-                nndc_info_verified_isotope[i].append(all_nndc_info_verified_isotope[i][j])
-                nndc_info_verified_energy[i].append(all_nndc_info_verified_energy[i][j])
-                nndc_info_verified_br[i].append(all_nndc_info_verified_br[i][j])
-
-    print("Cut isotopes ", nndc_info_verified_isotope)
+    # Since I changed the NNDC search to use the branching ratio cut off we set when we run the function, there is no
+    # need to remove low branching ratios. - Gilder
+    # # removes isotopes with low branching ratios before tallying how many times it appears in the verified list of isotopes
+    # for i in range(len(all_nndc_info_verified_isotope)):
+    #     nndc_info_verified_isotope.append([])
+    #     nndc_info_verified_energy.append([])
+    #     nndc_info_verified_br.append([])
+    #     for j in range(len(all_nndc_info_verified_isotope[i])):
+    #         if all_nndc_info_verified_br[i][j]>branching_ratio_cut:
+    #             nndc_info_verified_isotope[i].append(all_nndc_info_verified_isotope[i][j])
+    #             nndc_info_verified_energy[i].append(all_nndc_info_verified_energy[i][j])
+    #             nndc_info_verified_br[i].append(all_nndc_info_verified_br[i][j])
+    # if verbose:
+    #     print("Cut isotopes:", nndc_info_verified_isotope)
 
 
     """
@@ -108,7 +116,7 @@ def naa_isotope_analyzer(energies,half_life_cut=0,branching_ratio_cut=0,deltae=2
     for i in range(len(nndc_info_verified_isotope)):
         try:
             if len(nndc_info_verified_isotope[i]) > 1:
-                for j in range(len(tally)):
+                for j in range(len(x`)):
                     if tally[j][0] in nndc_info_verified_isotope[i]:
                         index = nndc_info_verified_isotope[i].index(tally[j][0])
                         nndc_info_verified_isotope[i] = [nndc_info_verified_isotope[i][index]]
@@ -124,8 +132,8 @@ def naa_isotope_analyzer(energies,half_life_cut=0,branching_ratio_cut=0,deltae=2
     print("Verified Isotopes,", nndc_info_verified_isotope)
     """
 
-    #for every energy and branching ratio that contains an uncertainty, the
-    #below code will only extract the nominal value and discard the std dev.
+    # for every energy and branching ratio that contains an uncertainty, the
+    # below code will only extract the nominal value and discard the std dev.
     for i in range(len(nndc_info_verified_isotope)):
         for j in range(len(nndc_info_verified_energy[i])):
             try:
@@ -136,9 +144,9 @@ def naa_isotope_analyzer(energies,half_life_cut=0,branching_ratio_cut=0,deltae=2
             except:
                 pass
 
-    #since the branching ratios returned from Becquerel are not normalized to 1,
-    #the below code will divide each branching ratio returned from Becquerel by
-    #100 in order to keep all the branching ratios consistent.
+    # since the branching ratios returned from Becquerel are not normalized to 1,
+    # the below code will divide each branching ratio returned from Becquerel by
+    # 100 in order to keep all the branching ratios consistent.
 
     for i in range(len(nndc_info_verified_isotope)):
         try:
@@ -146,23 +154,23 @@ def naa_isotope_analyzer(energies,half_life_cut=0,branching_ratio_cut=0,deltae=2
         except:
             pass
 
-    #Assembles the final list of isotopes that are most likely present for each
-    #given energy.
-    #isotopes = background_isotopes[:]
-    #isotopes_energy = background_isotopes_energy[:]
-    #isotopes_br = background_isotopes_br[:]
+    # Assembles the final list of isotopes that are most likely present for each
+    # given energy.
+    # isotopes = background_isotopes[:]
+    # isotopes_energy = background_isotopes_energy[:]
+    # isotopes_br = background_isotopes_br[:]
     isotopes = nndc_info_verified_isotope[:]
     isotopes_energy = nndc_info_verified_energy[:]
     isotopes_br = nndc_info_verified_br[:]
 
-    #for i in range(len(isotopes)):
+    # for i in range(len(isotopes)):
     #    if isotopes[i] == []:
     #        isotopes[i] = nndc_info_verified_isotope[i]
     #        isotopes_energy[i] = nndc_info_verified_energy[i]
     #        isotopes_br[i] = nndc_info_verified_br[i]
 
     for i in range(len(isotopes)):
-        if isotopes[i] == []:
+        if not isotopes[i]:
             isotopes[i] = background_isotopes[i]
             isotopes_energy[i] = background_isotopes_energy[i]
             isotopes_br[i] = background_isotopes_br[i]
@@ -171,7 +179,6 @@ def naa_isotope_analyzer(energies,half_life_cut=0,branching_ratio_cut=0,deltae=2
             isotopes_energy[i].extend(background_isotopes_energy[i])
             isotopes_br[i].extend(background_isotopes_br[i])
 
-
     for j in range(len(isotopes)):
         if j in se_index:
             index = se_index.index(j)
@@ -179,7 +186,7 @@ def naa_isotope_analyzer(energies,half_life_cut=0,branching_ratio_cut=0,deltae=2
                 isotopes[j].extend(['SE:' + isotopes[origin_index_se[index]][0]])
             except:
                 isotopes[j].extend(['SE Unidentified'])
-                print("Unidentified SE associated with ",energies[origin_index_se[index]])
+                print("Unidentified SE associated with:", energies[origin_index_se[index]])
                 pass
         if j in de_index:
             index = de_index.index(j)
@@ -187,14 +194,14 @@ def naa_isotope_analyzer(energies,half_life_cut=0,branching_ratio_cut=0,deltae=2
                 isotopes[j].extend(['DE:' + isotopes[origin_index_de[index]][0]])
             except:
                 isotopes[j].extend(['DE Unidentified'])
-                print("Unidentified DE associated with ",energies[origin_index_de[index]])
+                print("Unidentified DE associated with:", energies[origin_index_de[index]])
                 pass
 
-    #Formats the data to output to a DataFrame in which the isotopes will be
-    #listed in descending order (along with their relevant peak information)
-    #based on the number of peak energies detected.
+    # Formats the data to output to a DataFrame in which the isotopes will be
+    # listed in descending order (along with their relevant peak information)
+    # based on the number of peak energies detected.
     unpacked_isotopes = list(chain.from_iterable(isotopes))
-    tally = [ (i,unpacked_isotopes.count(i)) for i in set(unpacked_isotopes) ]
+    tally = [(i, unpacked_isotopes.count(i)) for i in set(unpacked_isotopes)]
     tally.sort(key=itemgetter(1), reverse=True)
 
     ordered_isotopes = []
@@ -223,31 +230,43 @@ def naa_isotope_analyzer(energies,half_life_cut=0,branching_ratio_cut=0,deltae=2
     final_isotopes = []
     final_iso_energies = []
     final_iso_br = []
+    energy_range = (40, 3000)  # Changed the energy range to account for more energy peaks, it was 200 - 2500 before.
     for i, iso in enumerate(ordered_isotopes):
-        iso_gammas = nndc.fetch_decay_radiation(nuc=iso,t_range=hl_range, i_range=(5, None), type='Gamma',e_range=(200,2500))
+        iso_gammas = nndc.fetch_decay_radiation(nuc=iso, t_range=hl_range, i_range=(branching_ratio_cut, None),
+                                                type='Gamma', e_range=energy_range)
         iso_energies = np.array(iso_gammas['Radiation Energy (keV)'])
         iso_peak_count = 0
         for iso_e in iso_energies:
             for e in ordered_energies[i]:
-                if type(iso_e) == uncertainties.core.Variable:
-                    if np.isclose(e,iso_e.nominal_value,atol=deltae):
+                if isinstance(iso_e, uncertainties.core.Variable):
+                    if np.isclose(e, iso_e.nominal_value, atol=deltae):
                         iso_peak_count += 1
                 else:
-                    if np.isclose(e,iso_e,atol=deltae):
+                    if np.isclose(e, iso_e, atol=deltae):
                         iso_peak_count += 1
-
         if iso_peak_count > len(iso_energies)*total_peaks_cut:
             final_isotopes.append(iso)
             final_iso_energies.append(ordered_energies[i])
             final_iso_br.append(ordered_br[i])
         else:
-            print("Only found",ordered_energies[i],"for isotope",iso,"with",iso_energies,"expected peaks.")
-    #print("isotopes:",isotopes)
-    #print("ordered isotopes:",ordered_isotopes)
-    #print("iso:",iso) #this is empty
-    #print("here is the data frame:",final_isotopes) #isotopes not going into dataframe
-    results2 = {'isotopes':final_isotopes,'energies':final_iso_energies,'branching_ratios':final_iso_br}
+            if verbose:
+                print("Only found",iso_peak_count,"peak(s) for isotope",iso,"with",len(iso_energies),"expected peak(s)")
+    # print("isotopes:",isotopes)
+    # print("ordered isotopes:",ordered_isotopes)
+    # print("iso:",iso) #this is empty
+    # print("here is the data frame:",final_isotopes) #isotopes not going into dataframe
+
+    if verbose:
+        print(f"Final istopes before background removal: {final_isotopes}")
+    results2 = {'isotopes': final_isotopes, 'energies': final_iso_energies, 'branching_ratios': final_iso_br}
 
     df2 = DataFrame(results2)
 
-    return(df2)
+    # Checks if an isotope found in the spectra is on our nndc background list, then removes said isotope
+    background_isotopes_flat = [item for sublist in background_isotopes for item in sublist]
+    for isotope_ in final_isotopes:
+        if isotope_ in background_isotopes_flat:
+            df2 = df2.drop(df2[df2['isotopes'] == isotope_].index)
+    df2 = df2.reset_index(drop=True)
+
+    return df2

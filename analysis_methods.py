@@ -1,21 +1,21 @@
 import becquerel as bq
-from becquerel import Spectrum
 from becquerel.tools.isotope import Isotope
 from becquerel.tools.isotope_qty import IsotopeQuantity, NeutronIrradiation
 import numpy as np
-import scipy.integrate as integrate
 import math as m
-import importlib
 import pandas as pd
-import sys
 import matplotlib.pyplot as plt
 import plotly.graph_objs as go
-import csv
 from bs4 import BeautifulSoup
 import urllib.request
 import PF
 import re
 import json
+
+
+def normal(x):
+    return np.log(x / 1461)
+
 
 class Efficiency(object):
     """
@@ -23,93 +23,143 @@ class Efficiency(object):
     Currently only plots the Efficiency versus Energy data and the fitted curve.
 
     Use cases:
-
-        - apply polinomial fit to input energies
+        - apply polynomial fit to input energies
     """
 
-    def __init__(self,source_energies=[],eff=None,eff_unc=None):
+    def __init__(self, source_energies=None, eff=None, eff_unc=None):
+        """
+        Initialize
 
-        # type assumptions are made at various points - so we are explicitely fixing the type here
-        if type(source_energies)==type([]):
+        # Arguments:
+        source_energies - the list of the energies associated to the given efficiencies in eff \n
+        eff - the list of efficiencies associated to the given energies in source_energies \n
+        eff_unc - the uncertainty in the efficiencies in eff
+
+        """
+        # type assumptions are made at various points - so we are explicitly fixing the type here
+        self.z_cov = None
+        if source_energies is None:
+            source_energies = []
+        if isinstance(source_energies, list):
             self.energy = source_energies
         else:
             self.energy = source_energies.tolist()
         if eff is not None:
-            if type(eff)==type([]):
+            if isinstance(eff, list):
                 self.values = eff
             else:
                 self.values = eff.tolist()
         if eff_unc is not None:
-            if type(eff_unc)==type([]):
+            if isinstance(eff_unc, list):
                 self.unc = eff_unc
             else:
                 self.unc = eff_unc.tolist()
 
-        self.space = np.linspace(1, 2460, 540)
+        self.space = np.linspace(1, 2947, 540)
         self.z = []
         self.fit = []
         self.fit_lower = []
         self.fit_upper = []
 
-    def normal(self, x):
-        return np.log(x/1461)
-
     def func3(self, x):
-        func_value = (self.z[0]*self.normal(x)**4)+\
-                     (self.z[1]*self.normal(x)**3)+\
-                     (self.z[2]*self.normal(x)**2)+\
-                     (self.z[3]*self.normal(x))+\
+        """
+        Returns an efficiency value at a given x using the coefficients of the fit from the Efficiency object. 
+        The x values are normalized to the K-40 peak (1461 keV)
+
+        # Arguments:
+        x - an energy value in keV
+        """
+        func_value = (self.z[0] * normal(x) ** 4) + \
+                     (self.z[1] * normal(x) ** 3) + \
+                     (self.z[2] * normal(x) ** 2) + \
+                     (self.z[3] * normal(x)) + \
                      (self.z[4])
         return func_value
 
     def func3_error(self, x, side):
+        """
+        Returns the error of the fit function by producing a random distribution using the fit parameters. 
+
+        # Arguments:
+        x - an energy value in keV \n
+        side - determines whether the function returns the upper (0) or lower bound (1)
+        """
         # generate sample of possible parameter values based on the covariance matrix from the fit
-        sample_par = np.random.multivariate_normal(mean=self.z.reshape(len(self.z),), cov=self.z_cov, size=1000)
+        sample_par = np.random.multivariate_normal(mean=self.z.reshape(len(self.z), ), cov=self.z_cov, size=1000)
         sample_z = np.transpose(sample_par)
         # We can now calculate the range of function values at a given x based on the sample of parameter values
-        func_values = (sample_z[0]*self.normal(x)**4)+\
-                      (sample_z[1]*self.normal(x)**3)+\
-                      (sample_z[2]*self.normal(x)**2)+\
-                      (sample_z[3]*self.normal(x))+\
+        func_values = (sample_z[0] * normal(x) ** 4) + \
+                      (sample_z[1] * normal(x) ** 3) + \
+                      (sample_z[2] * normal(x) ** 2) + \
+                      (sample_z[3] * normal(x)) + \
                       (sample_z[4])
         # 1-sigma upper and lower bounds on the function value given assuming a gaussian distribution
-        if side==0:
-            return np.mean(func_values)+np.std(func_values)
+        if side == 0:
+            return np.mean(func_values) + np.std(func_values)
         else:
-            return np.mean(func_values)-np.std(func_values)
+            return np.mean(func_values) - np.std(func_values)
 
     def new_func(self, x):
+        """
+        Returns the value of func3 raised to the power of e
+
+        # Arguments:
+        x - an energy value in keV
+        """
         return np.exp(self.func3(x))
 
     def new_func_upper(self, x):
+        """
+        Returns the upper bound value of func3_error raised to the power of e 
+
+        # Arguments:
+        x - an energy value in keV
+        """
         return np.exp(self.func3_error(x, 0))
 
     def new_func_lower(self, x):
+        """
+        Returns the lower bound value of func3_error raised to the power of e 
+
+        # Arguments:
+        x - an energy value in keV
+        """
         return np.exp(self.func3_error(x, 1))
 
     def new_func_error(self, x):
-        error = np.abs(self.new_func_upper(x) - self.new_func_lower(x))/2.0
+        """
+        Returns the average error (using the lower and upper bound)
+
+        # Arguments:
+        x - an energy value in keV
+        """
+        error = np.abs(self.new_func_upper(x) - self.new_func_lower(x)) / 2.0
         return error
 
     def mutate(self):
         """
         Mutates data and creates the fit function.
         """
-        if len(self.unc)>0:
+        if len(self.unc) > 0:
             if len(self.energy) != len(self.unc):
-                print("Error: cannot perform fit without the same number of input energies, efficiencies, and uncertainties!")
+                print(
+                    "Error: cannot perform fit without the same number of input energies, efficiencies, "
+                    "and uncertainties!")
                 return
-            x = np.log(np.array(self.energy)/1461)
+            x = np.log(np.array(self.energy) / 1461)
             y = np.log(np.array(self.values))
-            #log_err = .5*(np.log(self.values+self.unc)-np.log(self.values-self.unc))
-            log_err = np.array(self.values)/np.array(self.unc)
-            err_weight = 1/log_err
+            # log_err = .5*(np.log(self.values+self.unc)-np.log(self.values-self.unc))
+            log_err = np.array(self.values) / np.array(self.unc)
+            err_weight = 1 / log_err
         else:
             print("Error: cannot perform fit without input energies, efficiencies, and uncertainties!")
             return None
-        return x,y,err_weight
+        return x, y, err_weight
 
     def fill_fit_func(self):
+        """
+        Fills the fit array from 1 to 2,947 keV, using 540 values.
+        """
         for i in self.space:
             self.fit.append(self.new_func(i))
             self.fit_upper.append(self.new_func_upper(i))
@@ -119,23 +169,41 @@ class Efficiency(object):
         """
         Fits the data.
         """
-        x,y,err_weight = self.mutate()
+        x, y, _ = self.mutate()
         if x is None:
             return
 
         self.z, self.z_cov = np.polyfit(x, y, 4, cov=True)
         self.fill_fit_func()
 
-    def get_eff(self,energy):
+    def get_eff(self, energy):
+        """
+        Returns efficiency for a given energy
+
+        # Arguments:
+        energy - an energy value in keV
+        """
         return self.new_func(energy)
 
-    def get_eff_error(self,energy):
+    def get_eff_error(self, energy):
+        """
+        Returns efficiency for a given energy
+
+        # Arguments:
+        energy - an energy value in keV
+        """
         return self.new_func_error(energy)
 
-    def save_fit(self,filename='eff_calibration_parameters.json'):
-        print("Saving efficiency curve to ", filename)
-        print("Saving fit parameters: ",self.z)
-        print("Saving fit covariance: ",self.z_cov)
+    def save_fit(self, filename='eff_calibration_parameters.json'):
+        """
+        Saves the fit parameters to a file
+
+        # Arguments:
+        filename - the resultant file name of the fit parameters, defaults to eff_calibration_parameters.json
+        """
+        print("Saving efficiency curve to", filename)
+        print("Saving fit parameters:", self.z)
+        print("Saving fit covariance:\n", self.z_cov)
         par_dict = {
             "parameters": self.z.tolist(),
             "covariance": self.z_cov.tolist(),
@@ -146,7 +214,14 @@ class Efficiency(object):
         with open(filename, 'w') as file:
             json.dump(par_dict, file)
 
-    def set_parameters(self,filename='eff_calibration_parameters.json'):
+    def set_parameters(self, filename='eff_calibration_parameters.json'):
+        """
+        Grabs the fit parameters from a given file and sets them in the Efficiency object
+
+        # Arguments:
+        filename - the file name of the json file the efficiency fit parameters are
+        located, defaults to eff_calibration_parameters.json
+        """
         file = open(filename, 'r')
 
         data = json.load(file)
@@ -158,11 +233,19 @@ class Efficiency(object):
         print("Loaded fit parameters 0-4:", self.z)
         print("Loaded fit covariance:", self.z_cov)
         if len(self.z) != 5:
-            print('ERROR: file does not contain the correct number of paramters (5)')
+            print('ERROR: file does not contain the correct number of parameters (5)')
             return
         self.fill_fit_func()
 
-    def plotter_pretty(self,ylim=None,save=False):
+    def plotter_pretty(self, ylim=None, save=False, title="Efficiency Curve"):
+        """
+        Plots a nice pretty plot of the efficiency and it's uncertainty as well as the fit.
+
+        # Arguments:
+        ylim - sets a y limit on the plot in case the uncertainty makes the plot unreadable \n
+        save - boolean values that establishes if you want to save the plot as a png \n
+        title - sets the title of the plot, defaults to "Efficiency Curve"
+        """
         fig = go.Figure([
             go.Scatter(
                 name='Measurements',
@@ -170,7 +253,7 @@ class Efficiency(object):
                 y=self.values,
                 mode='markers',
                 error_y=dict(
-                    type='data', # value of error bar given in data coordinates
+                    type='data',  # value of error bar given in data coordinates
                     array=self.unc,
                     visible=True)
             ),
@@ -204,8 +287,8 @@ class Efficiency(object):
         ])
         fig.update_layout(
             xaxis_title='Energy [keV]',
-            yaxis_title='Efficiency',
-            title='Efficiency Curve',
+            yaxis_title="Efficiency",
+            title=title,
             hovermode="x"
         )
         plot_color = 'plotly_white'
@@ -218,23 +301,28 @@ class Efficiency(object):
                          gridcolor='gray',
                          linecolor=text_color,
                          tickcolor=text_color,
-                        )
+                         )
         fig.update_xaxes(gridcolor='gray',
                          linecolor=text_color,
                          tickcolor=text_color,
-                        )
+                         )
         if save:
-            fig.write_image("eff_curve.pdf")
+            fig.write_image(f"{title.replace(' ','_')}.png")
         fig.show()
 
-    def plotter(self,ylim=None,save=False):
+    def plotter(self, ylim=None, save=False, title='Efficiency Curve'):
         """
         Plots the data and the fit.
+
+        # Arguments:
+        ylim - sets a y limit on the plot in case the uncertainty makes the plot unreadable \n
+        save - boolean values that establishes if you want to save the plot as a png \n
+        title - sets the title of the plot, defaults to "Efficiency Curve"
         """
         plt.title('Efficiency Curve')
         plt.xlabel('Energy (keV)')
         plt.ylabel('Efficiency')
-        plt.errorbar(self.energy, self.values,yerr=self.unc, fmt ='ro',elinewidth=2,capsize=4)
+        plt.errorbar(self.energy, self.values, yerr=self.unc, fmt='ro', elinewidth=2, capsize=4)
         plt.plot(self.energy, self.values, 'ro')
         plt.grid()
         plt.plot(self.space, self.fit)
@@ -244,12 +332,21 @@ class Efficiency(object):
         if ylim is not None:
             plt.ylim(0, ylim)
         if save:
-            plt.savefig('eff_curve.png',dpi=200)
+            title.replace(' ', '_')
+            plt.savefig(f'{title}.png', dpi=200)
         plt.show()
 
-    #input spectra and energy calibration
+    # input spectra and energy calibration
+
 
 def urlcreator(abb, A_0):
+    """
+    Creates a URL for a given isotope
+
+    # Arguments:
+    abb - The elemental symbol for a given element, such as Na for sodium or Cs for cesium \n
+    A_0 - The mass number of a given element, such as 137 for Cs-137
+    """
     A_num = str(A_0)
     if len(A_num) == 1:
         A_num = '00' + A_num
@@ -258,22 +355,42 @@ def urlcreator(abb, A_0):
     else:
         A_num = A_num
     url = 'http://wwwndc.jaea.go.jp/cgi-bin/Tab80WWW.cgi?/data' \
-            + '/JENDL/JENDL-4-prc/intern/' + abb + A_num + '.intern'
+          + '/JENDL/JENDL-4-prc/intern/' + abb + A_num + '.intern'
     html = urllib.request.urlopen(url)
     bslink = BeautifulSoup(html, 'lxml')
 
-    return(bslink)
+    return bslink
 
-def efficiency(roi_result,source_activities,branching_ratio,roi_uncer,activities_uncer,livetime):
+
+def efficiency(roi_result, source_activities, branching_ratio, roi_uncer, activities_uncer, livetime):
+    """
+    Returns the efficiency and uncertainty of the efficiency
+
+    # Arguments:
+    roi_result - list of counts inside the roi's of the spectra \n
+    source_activities - the activities of the sources used to activate at the time of measurement \n
+    branching_ratio - the branching ratios of the energies of the gamma rays \n
+    roi_uncer - list of uncertainties that correspond to the counts in roi_result \n
+    activities_uncer - the uncertainties of the activities \n
+    livetime - the live time of the gamma ray spectra \n
+    """
     eff = []
     eff_uncer = []
-    for count,A,br,sigma_c,sigma_A in zip (roi_result,source_activities,branching_ratio,roi_uncer,activities_uncer):
-        eff.append(count/livetime/A/br)
-        eff_uncer.append(m.sqrt((sigma_c/A)**2+(count*sigma_A/A**2)**2)/br/livetime)
+    for count, A, br, sigma_c, sigma_A in zip(roi_result, source_activities, branching_ratio, roi_uncer,
+                                              activities_uncer):
+        eff.append(count / livetime / A / br)
+        eff_uncer.append(m.sqrt((sigma_c / A) ** 2 + (count * sigma_A / A ** 2) ** 2) / br / livetime)
     return eff, eff_uncer
 
+
 def xsec_data(abb, A_0):
-    '''extracts data from the jaea website'''
+    """
+    Extracts data from the iaea website
+
+    # Arguments:
+    abb - The elemental symbol for a given element, such as Na for sodium or Cs for cesium \n
+    A_0 - The mass number of a given element, such as 137 for Cs-137    
+    """
     bslink = urlcreator(abb, A_0)
 
     table = bslink.table
@@ -289,16 +406,16 @@ def xsec_data(abb, A_0):
                 x_val = float(x_sec_s[0])
                 barn = x_sec_s[1]
                 if barn[1] == '(kb)':
-                    x_val = 10**(3) * x_val
+                    x_val = 10 ** 3 * x_val
                     return x_val
                 elif barn[1] == '(mb)':
-                    x_val = 10**(-3) * x_val
+                    x_val = 10 ** (-3) * x_val
                     return x_val
                 elif barn[1] == '(μb)':
-                    x_val = 10**(-6) * x_val
+                    x_val = 10 ** (-6) * x_val
                     return x_val
                 elif barn[1] == '(nb)':
-                    x_val = 10**(-9) * x_val
+                    x_val = 10 ** (-9) * x_val
                     return x_val
                 else:
                     x_val = x_val
@@ -311,70 +428,100 @@ def xsec_data(abb, A_0):
             pass
     return None
 
+
 def get_initial_isotopes(isotopes):
+    """
+    Returns the list of original isotopes that were irradiated
+
+    # Arguments:
+    isotopes - list of radioactive isotopes
+
+    """
     init_isotopes = []
     for iso in isotopes:
-        iso_name = re.findall("[a-zA-Z]+",iso)[0]
-        if(len(iso_name)>1):
+        iso_name = re.findall("[a-zA-Z]+", iso)[0]
+        if len(iso_name) > 1:
             iso_name = iso_name[0] + iso_name[1].lower()
-        iso_A = int(re.findall("[0-9]+",iso)[0])
+        iso_A = int(re.findall("[0-9]+", iso)[0])
         iso_A0 = iso_A - 1
-        init_isotopes.append(iso_name+'-'+str(iso_A0))
+        init_isotopes.append(iso_name + '-' + str(iso_A0))
     return init_isotopes
 
-def calculate_concentration(dataframes,name_in,name_out,flux,irr_start,irr_stop,specs):
-    for ispec,df in enumerate(dataframes):
+
+def calculate_concentration(dataframes, name_in, name_out, flux, irr_start, irr_stop, specs):
+    """
+    Returns the concentration of each isotope
+
+    # Arguments:
+    dataframes - the pandas dataframes containing the list of isotopes and their activities \n
+    name_in - the column name in the dataframe that represents the activities of the isotopes \n
+    name_out - the column name that the concentrations will have \n
+    flux - the flux of the source that was used to irradiate the sample \n
+    irr_start - datetime object of when the irradiation was started \n
+    irr_stop - datetime object of when the irradiation was stopped \n
+    specs - the list of becquerel spectra objects
+    """
+    initial = None
+    for ispec, df in enumerate(dataframes):
         concentrations = []
         for i in range(len(df['isotopes'])):
-            iso_name = re.findall("[a-zA-Z]+",df['isotopes'].iloc[i])[0]
-            if(len(iso_name)>1):
+            iso_name = re.findall("[a-zA-Z]+", df['isotopes'].iloc[i])[0]
+            if len(iso_name) > 1:
                 iso_name = iso_name[0] + iso_name[1].lower()
-            iso_A = int(re.findall("[0-9]+",df['isotopes'].iloc[i])[0])
+            iso_A = int(re.findall("[0-9]+", df['isotopes'].iloc[i])[0])
             iso_A0 = iso_A - 1
 
             x_val = xsec_data(iso_name, iso_A0)
             try:
                 nuclide = Isotope(df['isotopes'].iloc[i])
-                initial = Isotope(iso_name+str(iso_A0))
+                initial = Isotope(iso_name + str(iso_A0))
                 isotope = IsotopeQuantity(nuclide, date=specs[ispec].start_time, bq=df[name_in].iloc[i])
 
                 ni = NeutronIrradiation(irr_start, irr_stop, n_cm2_s=flux)
                 init_comp = ni.activate(x_val, initial=initial, activated=isotope)
-                #print("Decay const: ",isotope.decay_const)
-                #print(init_comp)
-                #print("Atoms",init_comp.atoms_at(date=None))
-                #print("Atom",init_comp.isotope.A)
-                #print("mass",init_comp.isotope.A*init_comp.atoms_at()/6.03e24)
-                mass = init_comp.isotope.A*init_comp.atoms_at()/6.03e24
-                #concentrations.append(init_comp.g_at(irr_start))
+                mass = init_comp.isotope.A * init_comp.atoms_at() / 6.022e23
                 concentrations.append(mass)
-            except Exception as e: #edited
+            except Exception as e:  # edited
                 print('Error')
                 print(e)
-                print(initial.is_stable,initial.half_life)
+                print(initial.is_stable, initial.half_life)
                 print(df['isotopes'].iloc[i], iso_A0)
                 concentrations.append(0)
                 pass
 
-
         df[name_out] = concentrations
     return dataframes
 
+
 def apply_ecal(spec, e_cal):
-    e_cal_energies=e_cal[:,0]
-    e_cal_channels=e_cal[:,1]
-    cal = bq.LinearEnergyCal.from_points(e_cal_channels,e_cal_energies)
+    """
+    Returns a spectra after being calibrated with a linear calibrated fit
+
+    # Arguments:
+    spec - the becquerel spectra object being calibrated \n
+    e_cal - the calibration parameters being used to calibrate the object
+    """
+    e_cal_energies = e_cal[:, 0]
+    e_cal_channels = e_cal[:, 1]
+    cal = bq.LinearEnergyCal.from_points(e_cal_channels, e_cal_energies)
     spec.apply_calibration(cal)
     return spec
 
+
 def get_energies(spec):
-    kernel = bq.GaussianPeakFilter(4250,30, fwhm_at_0=10)
+    """
+    Returns the peak energies using becquerel's peak finder as an integer
+
+    # Arguments:
+    spec - the becquerel spectra object being analyzed
+    """
+    kernel = bq.GaussianPeakFilter(662, 3, fwhm_at_0=0.2)  # 3 keV FWHM at 662 keV taken from experimental values
     finder = bq.PeakFinder(spec, kernel)
     plt.figure()
     plt.plot(spec.counts_vals.clip(1e-1), label='Raw spectrum')
-    plt.plot(finder._peak_plus_bkg.clip(1e-1), label='Peaks+Continuum')
-    plt.plot(finder._bkg.clip(1e-1), label='Continuum')
-    plt.plot(finder._signal.clip(1e-1), label='Peaks')
+    plt.plot(finder.peak_plus_bkg.clip(1e-1), label='Peaks+Continuum')
+    plt.plot(finder.bkg.clip(1e-1), label='Continuum')
+    plt.plot(finder.signal.clip(1e-1), label='Peaks')
     plt.yscale('log')
     plt.xlim(0, len(spec))
     plt.ylim(3e-1)
@@ -384,54 +531,105 @@ def get_energies(spec):
     plt.tight_layout()
 
     finder.reset()
-    finder.find_peaks(min_snr=10, xmin=50)
+    finder.find_peaks(min_snr=10, xmin=0)
 
     plt.figure()
     plt.title('find_peaks')
     finder.plot()
     plt.tight_layout()
 
-    energies = np.take(spec.bin_edges_kev,finder.centroids)
-    energies = energies[0:-2]
-    energies = energies.astype(int)
+    energies = np.take(spec.bin_edges_kev, finder.centroids)
+    print(f"Energies: {np.round(energies, 2)}")
+    energies = np.round(energies, 2)
     return energies
 
-def get_counts(cal_spec,cal_bg_spec,energies): #input energies
-    peakfitter = PF.PF(spectrum = cal_spec, background = cal_bg_spec,source_energies = np.array(energies))
+
+def get_counts(cal_spec, cal_bg_spec, energies):  # input energies
+    """
+    Returns the peak counts and uncertainties associated with those counts
+
+    # Arguments:
+    cal_spec - calibrated becquerel spectra object \n
+    cal_bg_spec - calibrated background becquerel spectra object \n
+    energies - list of energies to get the counts of
+    """
+    peakfitter = PF.PF(spectrum=cal_spec, background=cal_bg_spec, source_energies=np.array(energies))
     peak_counts, uncertainties = peakfitter.get_counts()
 
     return peak_counts, uncertainties
 
-def peakfit(peak_counts, uncertainties):
-    for i in range(len(peak_counts)):
-        try:
-            peakfitter.fitters[i].custom_plot()
-        except:
-            pass
-    #determine where to cut off overflow bin
-    #organize into matrix [energy;count(30min);count(3hr);count(24hr)]
-    return
 
-def matrix(counts_list,energies_list):
-    m1 = {'energies':energies_list[1],'counts':counts_list[1]}
-    m2 = {'energies':energies_list[2],'counts':counts_list[2]}
-    m3 = {'energies':energies_list[3],'counts':counts_list[3]}
+# Unused
+# def peakfit(peak_counts, uncertainties):
+#     for i in range(len(peak_counts)):
+#         try:
+#             peakfitter.fitters[i].custom_plot()
+#         except:
+#             pass
+#     # determine where to cut off overflow bin
+#     # organize into matrix [energy;count(30min);count(3hr);count(24hr)]
+#     return
+#
+
+def matrix(counts_list, energies_list):
+    """
+    Returns a merged and ordered dataframe of a given energies and their counts
+
+    # Arguments:
+    counts_list - list of counts corresponding to a given energy \n
+    energies_list - list of energies that correspond to a given count
+    """
+    m1 = {'energies': energies_list[1], 'counts': counts_list[1]}
+    m2 = {'energies': energies_list[2], 'counts': counts_list[2]}
+    m3 = {'energies': energies_list[3], 'counts': counts_list[3]}
 
     df1 = pd.DataFrame(m1)
     df2 = pd.DataFrame(m2)
     df3 = pd.DataFrame(m3)
 
-    ordered_set = pd.merge_ordered(df1,df2,df3)
+    ordered_set = pd.merge_ordered(df1, df2, df3)
     return ordered_set
 
-def iso_activity(peak_counts,br,ϵ):
-    A = (peak_counts/(ϵ*br))
+
+def iso_activity(peak_counts, br, epsilon):
+    """
+    Returns the activity of an isotope
+
+    # Arguments:
+    peak_counts - the number of counts in the peak \n
+    br - the branching ratio of the gamma ray energy at the peak \n
+    epsilon - the absolute efficiency at the gamma ray energy
+    """
+    A = (peak_counts / (epsilon * br))
     return A
 
-def get_dt(spectrum,t0):
-    dt = spectrum.start_time.timestamp() - t0
-    return  dt
 
-def element_weight(Activity, M_A,iso_abundance,hl,flux,xs,Tirrad,dt):
-    ew = ((Activity) * (M_A/(6.022*10**23))*(hl/m.log(2))*(m.exp((dt*m.log(2))/hl)/(flux*xs*Tirrad)))/iso_abundance
+def get_dt(spectrum, t0):
+    """
+    Returns the time difference between a spectra's start time and a given time
+
+    # Arguments:
+    spectrum - becquerel spectra object
+    t0 - a datetime object
+    """
+    dt = spectrum.start_time.timestamp() - t0
+    return dt
+
+
+def element_weight(Activity, M_A, iso_abundance, hl, flux, xs, Tirrad, dt):
+    """
+    Returns the element weight of an isotope
+
+    # Arguments:
+    Activity - the activity of the isotope \n
+    M_A - the molar mass of the isotope \n
+    iso_abundance - the isotopic abundance of the isotope \n
+    hl - the half life of the isotope \n
+    flux - the flux of the source used to irradiate the isotope (cm^-2 s^-1) \n
+    xs - the neutron absorption cross-section of the isotope (cm^2) \n
+    Tirrad - the amount of time the sample was irradiated for (s) \n
+    dt - the amount of time since irradiation stop and when the spectra was taken
+    """
+    ew = (Activity * (M_A / (6.022 * 10 ** 23)) * (hl / m.log(2)) * (
+            m.exp((dt * m.log(2)) / hl) / (flux * xs * Tirrad))) / iso_abundance
     return ew
