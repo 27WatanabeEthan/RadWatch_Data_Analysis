@@ -383,7 +383,7 @@ def efficiency(roi_result, source_activities, branching_ratio, roi_uncer, activi
     return eff, eff_uncer
 
 
-def xsec_data(abb, A_0):
+def xsec_data(abb, A_0, reaction = '(n,γ)', energy = 'thermal'):
     """
     Extracts data from the iaea website
 
@@ -398,34 +398,41 @@ def xsec_data(abb, A_0):
     for tr in table_rows:
         td = tr.find_all('td')
         row = [i.text for i in td]
-
-        if len(row) == 8:
-            if row[1] == '(n,γ) ':
-                x_sec = row[2]
+        if len(row) > 0:
+            if row[1].replace(' ', '') == reaction:
+                match energy:
+                    case 'thermal':
+                        x_sec = row[2]
+                    case 'maxwellian_average':
+                        x_sec = row[3]
+                    case 'g_factor':
+                        x_sec = row[4]
+                        continue
+                    case 'resonance_integral':
+                        x_sec = row[5]
+                    case 'fast':
+                        x_sec = row[6]
+                    case 'fiss_spec_avg':
+                        x_sec = row[7]
                 x_sec_s = x_sec.split(' ')
                 x_val = float(x_sec_s[0])
                 barn = x_sec_s[1]
-                if barn[1] == '(kb)':
-                    x_val = 10 ** 3 * x_val
-                    return x_val
-                elif barn[1] == '(mb)':
-                    x_val = 10 ** (-3) * x_val
-                    return x_val
-                elif barn[1] == '(μb)':
-                    x_val = 10 ** (-6) * x_val
-                    return x_val
-                elif barn[1] == '(nb)':
-                    x_val = 10 ** (-9) * x_val
-                    return x_val
-                else:
-                    x_val = x_val
-                    return x_val
-
-            else:
-                pass
-
-        else:
-            pass
+                match barn:
+                    case '(kb)':
+                        x_val = 1e3 * x_val
+                        return x_val
+                    case '(mb)':
+                        x_val = 1e-3 * x_val
+                        return x_val
+                    case '(μb)':
+                        x_val = 1e-6 * x_val
+                        return x_val
+                    case '(nb)':
+                        x_val = 1e-9 * x_val
+                        return x_val
+                    case _:
+                        x_val = x_val
+                        return x_val
     return None
 
 
@@ -479,7 +486,11 @@ def calculate_concentration(dataframes, name_in, name_out, flux, irr_start, irr_
 
                 ni = NeutronIrradiation(irr_start, irr_stop, n_cm2_s=flux)
                 init_comp = ni.activate(x_val, initial=initial, activated=isotope)
-                mass = init_comp.isotope.A * init_comp.atoms_at() / 6.022e23
+                if not isinstance(init_comp.isotope.abundance, float):
+                    abundance = init_comp.isotope.abundance.n
+                else:
+                    abundance = init_comp.isotope.abundance
+                mass = init_comp.isotope.atomic_mass * init_comp.atoms_at(irr_stop) / 6.022e23 / abundance
                 concentrations.append(mass)
             except Exception as e:  # edited
                 print('Error')

@@ -15,7 +15,7 @@ importlib.reload(naa_background)
 def naa_isotope_analyzer(energies, half_life_cut=0, branching_ratio_cut=0, deltae=2.0, total_peaks_cut=0.5, verbose=True):
     # I got rid of this because the way we verify isotopes is by getting the 
     # number of peaks from nndc and that includes the 511 keV peak that some
-    # isotopes emit. For example, Cu-64. - Gilder
+    # isotopes emit. For example Cu-64 - Gilder
 #     # gets rid of 511 keV peak due to annihilation.
 #     try:
 #         annihilation_peak = np.full(energies.shape,511.0)
@@ -216,7 +216,6 @@ def naa_isotope_analyzer(energies, half_life_cut=0, branching_ratio_cut=0, delta
         for j in range(len(isotopes)):
             if tally[i][0] in isotopes[j]:
                 temp_energies.append(energies[j])
-
                 try:
                     index = isotopes[j].index(tally[i][0])
                     temp_br.append(isotopes_br[j][index])
@@ -246,6 +245,9 @@ def naa_isotope_analyzer(energies, half_life_cut=0, branching_ratio_cut=0, delta
                         iso_peak_count += 1
         if iso_peak_count > len(iso_energies)*total_peaks_cut:
             final_isotopes.append(iso)
+            annihilation_peak = np.full(np.array(ordered_energies[i]).shape,511.0)
+            peak_mask = np.isclose(ordered_energies[i],annihilation_peak,atol=deltae)
+            ordered_energies[i] = np.array(ordered_energies[i])[~peak_mask]
             final_iso_energies.append(ordered_energies[i])
             final_iso_br.append(ordered_br[i])
         else:

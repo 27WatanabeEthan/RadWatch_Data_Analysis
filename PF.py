@@ -78,7 +78,7 @@ class PF(object):
             self.fitters.append(
                 bq.core.fitting.Fitter(model, x=sub_spec.bin_indices, y=sub_spec.cps_vals, y_unc=sub_spec.cps_uncs))
             idx = f_near(spec_energies, n)
-            self.fitters[i].set_roi(idx - 100, idx + 100)
+            self.fitters[i].set_roi(idx - 5, idx + 5)
             self.fitters[i].fit()
             amp = self.fitters[i].result.params['gauss_amp'].value
             mu = self.fitters[i].result.params['gauss_mu'].value
@@ -88,7 +88,7 @@ class PF(object):
                 return (self.spectrum.livetime * amp / (m.sqrt(2 * m.pi) * sigma)) * m.exp(
                     - ((x - mu) ** 2) / (2 * sigma ** 2))
 
-            integral = integrate.quad(gaussian, idx - 100, idx + 100)
+            integral = integrate.quad(gaussian, idx - 5, idx + 5)
             integrals = np.append(integrals, integral[0])
             # calculate amp_up by amp_up = amp + amp_unc
             if self.fitters[i].result.params['gauss_amp'].stderr is not None:
@@ -101,7 +101,7 @@ class PF(object):
                     'gauss_sigma'].stderr
             else:
                 sigma = 2.0 * self.fitters[i].result.params['gauss_sigma'].value
-            integral_up = integrate.quad(gaussian, idx - 100, idx + 100)
+            integral_up = integrate.quad(gaussian, idx - 5, idx + 5)
             if self.fitters[i].result.params['gauss_amp'].stderr is not None:
                 amp = self.fitters[i].result.params['gauss_amp'].value - self.fitters[i].result.params[
                     'gauss_amp'].stderr
@@ -115,7 +115,7 @@ class PF(object):
             if amp == 0:
                 integral_low = [0]
             else:
-                integral_low = integrate.quad(gaussian, idx - 100, idx + 100)
+                integral_low = integrate.quad(gaussian, idx - 5, idx + 5)
             # calculate integral_unc
             integral_unc = (integral_up[0] - integral_low[0]) / 2
             integrals_unc = np.append(integrals_unc, integral_unc)
@@ -136,7 +136,7 @@ class PF(object):
         for n in self.source_energies:
             fit = bq.core.fitting.Fitter(model, x=sub_spec.bin_indices, y=sub_spec.cps_vals, y_unc=sub_spec.cps_uncs)
             idx = f_near(spec_energies, n)
-            fit.set_roi(idx - 100, idx + 100)
+            fit.set_roi(idx - 5, idx + 5)
             fit.fit()
             amp = fit.result.params['gauss_amp'].value
             mu = fit.result.params['gauss_mu'].value
@@ -145,7 +145,7 @@ class PF(object):
             def gaussian(x):
                 return (spec.livetime * amp / (m.sqrt(2 * m.pi) * sigma)) * m.exp(- ((x - mu) ** 2) / (2 * sigma ** 2))
 
-            integral = integrate.quad(gaussian, idx - 100, idx + 100)
+            integral = integrate.quad(gaussian, idx - 5, idx + 5)
             integrals = np.append(integrals, integral[0])
         efficiencies = self.calibration()
         return efficiencies
