@@ -1,6 +1,7 @@
 import becquerel as bq
 from becquerel.tools.isotope import Isotope
 from becquerel.tools.isotope_qty import IsotopeQuantity, NeutronIrradiation
+import naa_np_reactions as npr
 import numpy as np
 import math as m
 import pandas as pd
@@ -11,6 +12,7 @@ import urllib.request
 import PF
 import re
 import json
+from naa_Isotopic_Abundance import natural_isotope_dict as nid
 
 
 def normal(x):
@@ -355,9 +357,14 @@ def urlcreator(abb, A_0):
     else:
         A_num = A_num
     url = 'http://wwwndc.jaea.go.jp/cgi-bin/Tab80WWW.cgi?/data' \
-          + '/JENDL/JENDL-4-prc/intern/' + abb + A_num + '.intern'
-    html = urllib.request.urlopen(url)
-    bslink = BeautifulSoup(html, 'lxml')
+          + '/JENDL/JENDL-5-prc/intern/' + abb.capitalize() + A_num + '.intern'
+    try:
+        html = urllib.request.urlopen(url)
+        bslink = BeautifulSoup(html, 'lxml')
+    except Exception as e:  
+        print(e)
+        print(f"Could not retrieve cross section data for isotope: {abb.capitalize() + A_num}. Will be removed from dataframe")
+        bslink = None
 
     return bslink
 
@@ -392,7 +399,7 @@ def xsec_data(abb, A_0, reaction = '(n,γ)', energy = 'thermal'):
     A_0 - The mass number of a given element, such as 137 for Cs-137    
     """
     bslink = urlcreator(abb, A_0)
-
+    if bslink == None: return None
     table = bslink.table
     table_rows = table.find_all('tr')
     for tr in table_rows:
@@ -411,7 +418,7 @@ def xsec_data(abb, A_0, reaction = '(n,γ)', energy = 'thermal'):
                     case 'resonance_integral':
                         x_sec = row[5]
                     case 'fast':
-                        x_sec = row[6]
+                        x_sec = row[-2]
                     case 'fiss_spec_avg':
                         x_sec = row[7]
                 x_sec_s = x_sec.split(' ')
@@ -451,7 +458,12 @@ def get_initial_isotopes(isotopes):
             iso_name = iso_name[0] + iso_name[1].lower()
         iso_A = int(re.findall("[0-9]+", iso)[0])
         iso_A0 = iso_A - 1
-        init_isotopes.append(iso_name + '-' + str(iso_A0))
+        np_parent = npr.np_reaction(iso_name + str(iso_A)) 
+        n_gamma_parent = iso_name + str(iso_A0)
+        if np_parent != None and n_gamma_parent.upper() not in nid:
+            init_isotopes.append(np_parent.capitalize())
+        else:
+            init_isotopes.append(n_gamma_parent)
     return init_isotopes
 
 
@@ -469,27 +481,46 @@ def calculate_concentration(dataframes, name_in, name_out, flux, irr_start, irr_
     specs - the list of becquerel spectra objects
     """
     initial = None
+    x_val = None
+    dropped_istopes = []
     for ispec, df in enumerate(dataframes):
         concentrations = []
         for i in range(len(df['isotopes'])):
-            iso_name = re.findall("[a-zA-Z]+", df['isotopes'].iloc[i])[0]
-            if len(iso_name) > 1:
-                iso_name = iso_name[0] + iso_name[1].lower()
+            iso_name = re.findall("[a-zA-Z]+", df['isotopes'].iloc[i])[0].capitalize()
             iso_A = int(re.findall("[0-9]+", df['isotopes'].iloc[i])[0])
             iso_A0 = iso_A - 1
+            np_parent = npr.np_reaction(iso_name + str(iso_A)) # Gets the parent for the (n,p) reaction
 
-            x_val = xsec_data(iso_name, iso_A0)
+            if np_parent != None: # If a parent is found then check if the (n,gamma) parent is a natural isotope
+                if iso_name.upper() + str(iso_A0) not in nid:
+                    p_iso_name = np_parent[0:2]
+                    x_val = xsec_data(p_iso_name, iso_A, '(n,p)', 'fast')
+                    if x_val == None:
+                        dropped_istopes.append(i)
+                        continue
+                    initial = Isotope(np_parent)
+                else: 
+                    x_val = xsec_data(iso_name, iso_A0) # If the (n,gamma) parent is a natural isotope
+                    if x_val == None:
+                        dropped_istopes.append(i)
+                        continue
+                    initial = Isotope(iso_name + str(iso_A0)) # we assume that only that matters not (n,p)
+            else:
+                x_val = xsec_data(iso_name, iso_A0)
+                if x_val == None:
+                        dropped_istopes.append(i)
+                        continue
+                initial = Isotope(iso_name + str(iso_A0))
             try:
                 nuclide = Isotope(df['isotopes'].iloc[i])
-                initial = Isotope(iso_name + str(iso_A0))
                 isotope = IsotopeQuantity(nuclide, date=specs[ispec].start_time, bq=df[name_in].iloc[i])
 
                 ni = NeutronIrradiation(irr_start, irr_stop, n_cm2_s=flux)
                 init_comp = ni.activate(x_val, initial=initial, activated=isotope)
-                if not isinstance(init_comp.isotope.abundance, float):
-                    abundance = init_comp.isotope.abundance.n
+                if isinstance(init_comp.isotope.abundance, float): # For some reason abundance can be both a float
+                    abundance = init_comp.isotope.abundance/100    # or an uncertainity variable
                 else:
-                    abundance = init_comp.isotope.abundance
+                    abundance = init_comp.isotope.abundance.n/100
                 mass = init_comp.isotope.atomic_mass * init_comp.atoms_at(irr_stop) / 6.022e23 / abundance
                 concentrations.append(mass)
             except Exception as e:  # edited
@@ -499,7 +530,10 @@ def calculate_concentration(dataframes, name_in, name_out, flux, irr_start, irr_
                 print(df['isotopes'].iloc[i], iso_A0)
                 concentrations.append(0)
                 pass
-
+        if dropped_istopes != []: # Drops any isotope whose cross section we could not retrieve
+            df = df.drop(dropped_istopes)
+            df = df.reset_index(drop=True)
+            dropped_istopes = []
         df[name_out] = concentrations
     return dataframes
 
@@ -644,3 +678,17 @@ def element_weight(Activity, M_A, iso_abundance, hl, flux, xs, Tirrad, dt):
     ew = (Activity * (M_A / (6.022 * 10 ** 23)) * (hl / m.log(2)) * (
             m.exp((dt * m.log(2)) / hl) / (flux * xs * Tirrad))) / iso_abundance
     return ew
+
+def add_isotope(df, isotope, energies, branching_ratios):
+    """
+    Adds a row to the dataframe and then returns the new dataframe. Meant to be used after
+    naa_isotope_analyzer.py 
+
+    # Arguments:
+    df - dataframe of isotopes \n
+    isotope - the isotope that is being added in the form of ABBR + A, such as CS137 or FE58 \n
+    energies - the energies of the gamma rays the isotope emits
+    branching_ratios - the branching ratios of the gamma ray energies
+    """
+    new_row = {'isotopes': isotope, 'energies': energies, 'branching_ratios': branching_ratios}
+    return df._append(new_row, ignore_index=True)

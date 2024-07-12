@@ -9,6 +9,7 @@ from itertools import chain
 from operator import itemgetter
 import importlib
 importlib.reload(naa_background)
+import datetime
 
 
 # def naa_isotope_analyzer(filename):
@@ -80,7 +81,6 @@ def naa_isotope_analyzer(energies, half_life_cut=0, branching_ratio_cut=0, delta
     all_nndc_info_verified_isotope, all_nndc_info_verified_energy, all_nndc_info_verified_br = naa_isotope_verifier.isotope_verifier(nndc_info)
     if verbose:
         print("Possible isotopes:", all_nndc_info_verified_isotope)
-
     nndc_info_verified_isotope = all_nndc_info_verified_isotope
     nndc_info_verified_energy = all_nndc_info_verified_energy
     nndc_info_verified_br = all_nndc_info_verified_br
@@ -243,13 +243,14 @@ def naa_isotope_analyzer(energies, half_life_cut=0, branching_ratio_cut=0, delta
                 else:
                     if np.isclose(e, iso_e, atol=deltae):
                         iso_peak_count += 1
-        if iso_peak_count > len(iso_energies)*total_peaks_cut:
-            final_isotopes.append(iso)
+        if iso_peak_count > len(iso_energies) * total_peaks_cut:
             annihilation_peak = np.full(np.array(ordered_energies[i]).shape,511.0)
             peak_mask = np.isclose(ordered_energies[i],annihilation_peak,atol=deltae)
             ordered_energies[i] = np.array(ordered_energies[i])[~peak_mask]
+            if ordered_energies[i].size == 0: continue
+            final_isotopes.append(iso)
             final_iso_energies.append(ordered_energies[i])
-            final_iso_br.append(ordered_br[i])
+            final_iso_br.append(np.array(ordered_br[i])[~peak_mask])
         else:
             if verbose:
                 print("Only found",iso_peak_count,"peak(s) for isotope",iso,"with",len(iso_energies),"expected peak(s)")

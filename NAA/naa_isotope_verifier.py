@@ -1,4 +1,5 @@
-from naa_Isotopic_Abundance import natural_isotope_list
+from naa_Isotopic_Abundance import natural_isotope_dict
+import naa_np_reactions as npr
 
 def isotope_verifier(nndc_info):
 
@@ -15,18 +16,20 @@ def isotope_verifier(nndc_info):
 
         for j in range(len(element)):
             isotope = element[j] + str(atomic_number[j])
-            parent_isotope = element[j] + str(atomic_number[j]-1)
+            np_parent = npr.np_reaction(isotope)
+            n_gamma_parent = element[j] + str(atomic_number[j]-1)
+
             energy_emitted = nndc_info[i]['Radiation Energy (keV)'][j]
             br = nndc_info[i]['Radiation Intensity (%)'][j]
 
-            for k in range(len(natural_isotope_list)):
-                var = natural_isotope_list[k].symbol + str(natural_isotope_list[k].mass_number)
-
-                if parent_isotope == var:
-                    isotope_list.append(isotope)
-                    energy_emitted_list.append(energy_emitted)
-                    br_list.append(br)
-                    break
+            if n_gamma_parent in natural_isotope_dict:
+                isotope_list.append(isotope)
+                energy_emitted_list.append(energy_emitted)
+                br_list.append(br)
+            elif np_parent in natural_isotope_dict:
+                isotope_list.append(isotope)
+                energy_emitted_list.append(energy_emitted)
+                br_list.append(br)
 
         nndc_info_verified_isotope.append(isotope_list)
         nndc_info_verified_energy.append(energy_emitted_list)
