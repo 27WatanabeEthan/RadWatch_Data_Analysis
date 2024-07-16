@@ -1,7 +1,6 @@
 import becquerel as bq
 from becquerel.tools.isotope import Isotope
 from becquerel.tools.isotope_qty import IsotopeQuantity, NeutronIrradiation
-import naa_np_reactions as npr
 import numpy as np
 import math as m
 import pandas as pd
@@ -12,8 +11,8 @@ import urllib.request
 import PF
 import re
 import json
-from naa_Isotopic_Abundance import natural_isotope_dict as nid
-
+from NAA import naa_Isotopic_Abundance as nid
+from NAA import naa_np_reactions as npr
 
 def normal(x):
     return np.log(x / 1461)
@@ -564,9 +563,9 @@ def get_energies(spec):
     finder = bq.PeakFinder(spec, kernel)
     plt.figure()
     plt.plot(spec.counts_vals.clip(1e-1), label='Raw spectrum')
-    plt.plot(finder.peak_plus_bkg.clip(1e-1), label='Peaks+Continuum')
-    plt.plot(finder.bkg.clip(1e-1), label='Continuum')
-    plt.plot(finder.signal.clip(1e-1), label='Peaks')
+    plt.plot(finder._peak_plus_bkg.clip(1e-1), label='Peaks+Continuum')
+    plt.plot(finder._bkg.clip(1e-1), label='Continuum')
+    plt.plot(finder._signal.clip(1e-1), label='Peaks')
     plt.yscale('log')
     plt.xlim(0, len(spec))
     plt.ylim(3e-1)
