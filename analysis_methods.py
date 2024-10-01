@@ -398,7 +398,7 @@ def xsec_data(abb, A_0, reaction = '(n,γ)', energy = 'thermal'):
     A_0 - The mass number of a given element, such as 137 for Cs-137    
     """
     bslink = urlcreator(abb, A_0)
-    if bslink == None: return None
+    if bslink is None: return None
     table = bslink.table
     table_rows = table.find_all('tr')
     for tr in table_rows:
@@ -459,14 +459,14 @@ def get_initial_isotopes(isotopes):
         iso_A0 = iso_A - 1
         np_parent = npr.np_reaction(iso_name + str(iso_A)) 
         n_gamma_parent = iso_name + str(iso_A0)
-        if np_parent != None and n_gamma_parent.upper() not in nid:
+        if np_parent != None and n_gamma_parent.upper() not in nid.natural_isotope_dict:
             init_isotopes.append(np_parent.capitalize())
         else:
             init_isotopes.append(n_gamma_parent)
     return init_isotopes
 
 
-def calculate_concentration(dataframes, name_in, name_out, flux, irr_start, irr_stop, specs):
+def calculate_concentration(dataframes, name_in, name_out, flux, irr_start, irr_stop, specs, fast_flux = None):
     """
     Returns the concentration of each isotope
 
@@ -479,9 +479,11 @@ def calculate_concentration(dataframes, name_in, name_out, flux, irr_start, irr_
     irr_stop - datetime object of when the irradiation was stopped \n
     specs - the list of becquerel spectra objects
     """
+    if fast_flux is None: fast_flux = flux
     initial = None
     x_val = None
     dropped_istopes = []
+    is_fast = False
     for ispec, df in enumerate(dataframes):
         concentrations = []
         for i in range(len(df['isotopes'])):
@@ -489,32 +491,32 @@ def calculate_concentration(dataframes, name_in, name_out, flux, irr_start, irr_
             iso_A = int(re.findall("[0-9]+", df['isotopes'].iloc[i])[0])
             iso_A0 = iso_A - 1
             np_parent = npr.np_reaction(iso_name + str(iso_A)) # Gets the parent for the (n,p) reaction
-
-            if np_parent != None: # If a parent is found then check if the (n,gamma) parent is a natural isotope
-                if iso_name.upper() + str(iso_A0) not in nid:
-                    p_iso_name = np_parent[0:2]
-                    x_val = xsec_data(p_iso_name, iso_A, '(n,p)', 'fast')
-                    if x_val == None:
-                        dropped_istopes.append(i)
-                        continue
-                    initial = Isotope(np_parent)
-                else: 
-                    x_val = xsec_data(iso_name, iso_A0) # If the (n,gamma) parent is a natural isotope
-                    if x_val == None:
-                        dropped_istopes.append(i)
-                        continue
-                    initial = Isotope(iso_name + str(iso_A0)) # we assume that only that matters not (n,p)
-            else:
-                x_val = xsec_data(iso_name, iso_A0)
-                if x_val == None:
-                        dropped_istopes.append(i)
-                        continue
-                initial = Isotope(iso_name + str(iso_A0))
             try:
+                # Checking if it is a (n,gamma) or (n,p) reaction
+                if np_parent != None: 
+                    if iso_name.upper() + str(iso_A0) not in nid.natural_isotope_dict:
+                        p_iso_name = np_parent[0:2]
+                        x_val = xsec_data(p_iso_name, iso_A, '(n,p)', 'fast')
+                        initial = Isotope(np_parent)
+                        is_fast = True
+                    else: 
+                        x_val = xsec_data(iso_name, iso_A0) 
+                        initial = Isotope(iso_name + str(iso_A0))
+                else:
+                    x_val = xsec_data(iso_name, iso_A0)
+                    initial = Isotope(iso_name + str(iso_A0))
+                
+                # Sometimes we cannot we retrieve the cross section
+                if x_val is None:
+                    dropped_istopes.append(i)
+                    continue
+                # Mass calculation
                 nuclide = Isotope(df['isotopes'].iloc[i])
                 isotope = IsotopeQuantity(nuclide, date=specs[ispec].start_time, bq=df[name_in].iloc[i])
-
-                ni = NeutronIrradiation(irr_start, irr_stop, n_cm2_s=flux)
+                if is_fast:
+                    ni = NeutronIrradiation(irr_start, irr_stop, n_cm2_s=fast_flux)
+                else:
+                    ni = NeutronIrradiation(irr_start, irr_stop, n_cm2_s=flux)
                 init_comp = ni.activate(x_val, initial=initial, activated=isotope)
                 if isinstance(init_comp.isotope.abundance, float): # For some reason abundance can be both a float
                     abundance = init_comp.isotope.abundance/100    # or an uncertainity variable
@@ -533,6 +535,7 @@ def calculate_concentration(dataframes, name_in, name_out, flux, irr_start, irr_
             df = df.drop(dropped_istopes)
             df = df.reset_index(drop=True)
             dropped_istopes = []
+            is_fast = False
         df[name_out] = concentrations
     return dataframes
 
