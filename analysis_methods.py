@@ -9,6 +9,7 @@ import plotly.graph_objs as go
 from bs4 import BeautifulSoup
 import urllib.request
 import PF
+import ROI
 import re
 import json
 from NAA import naa_Isotopic_Abundance as nid
@@ -590,21 +591,33 @@ def get_energies(spec):
     energies = np.round(energies, 2)
     return energies
 
-
-def get_counts(cal_spec, cal_bg_spec, energies):  # input energies
+# Deprecated
+def get_counts(roi_counting_object, energies = None, verbose = True):  # input energies
     """
     Returns the peak counts and uncertainties associated with those counts
 
     # Arguments:
-    cal_spec - calibrated becquerel spectra object \n
-    cal_bg_spec - calibrated background becquerel spectra object \n
-    energies - list of energies to get the counts of
+
     """
-    peakfitter = PF.PF(spectrum=cal_spec, background=cal_bg_spec, source_energies=np.array(energies))
-    peak_counts, uncertainties = peakfitter.get_counts()
-
-    return peak_counts, uncertainties
-
+    # Peak Finder Method
+    if isinstance(roi_counting_object, PF.PF):
+        peak_counts = roi_counting_object.get_counts()
+        return peak_counts
+    # Sideband Method
+    elif isinstance(roi_counting_object, ROI.ROI):
+        try:
+            peak_counts, _ = roi_counting_object.get_counts_for_energies(energies, verbose)
+            return peak_counts
+        except Exception as e:
+            print(e)
+            print("Please provide a list of energies.")
+    # Interpolation Method
+    elif isinstance(roi_counting_object, list):
+        peak_counts, uncertainties = 0, 0
+        return peak_counts, uncertainties
+    
+    else:
+        print('The only available method options are "peakfinder", "sideband", and "interpolation".')
 
 # Unused
 # def peakfit(peak_counts, uncertainties):

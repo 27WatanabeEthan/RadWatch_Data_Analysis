@@ -189,4 +189,68 @@ class ROI(object):
         ax.fill_between(peak_energies,0,peak_counts,facecolor = 'blue',interpolate=True)
         ax.set_yscale('log')
         plt.title("%s Peak" %key)
+    
+    def get_counts_for_energies(self, energies, verbose=True):
+        """
+        Returns the counts and uncertainties for specific energies.
+
+        Parameters:
+        - energies: List of energy values for which to calculate counts and uncertainties.
+        - verbose: If True, prints additional information about the counts and background.
+
+        Returns:
+        - net_counts: List of net counts corresponding to the specific energies.
+        - uncertainties: List of uncertainties corresponding to the specific energies.
+        """
+        net_counts = []
+        uncertainties = []
+
+        for energy in energies:
+            # Check if the energy has a corresponding ROI in self.roi_pars
+            if f'{energy}' in self.roi_pars:
+                key = f'{energy}'
+                if self.sub_type == 1:
+                    bins = self.get_roi_windows(self.roi_pars[key])
+                    counts, bin_range = self.get_counts_and_bins(self.bgsub, bins)
+                    # bg is the per-bin average background level determined from averaging the two side-band roi average
+                    # bin values scaled by the number of peak bins
+                    bg = bin_range[1] * (counts[0] / bin_range[0] + counts[2] / bin_range[2]) / 2
+                    net_counts.append(counts[1] - bg)
+                    if verbose:
+                        print("Peak counts at", self.roi_pars[key][0], "keV:", counts[1])
+                        print("Background counts:", self.roi_pars[key][0], "keV:", bg)
+
+                else:
+                    bins = self.get_roi_windows(self.roi_pars[key], 1)
+                    bgcounts, bg_bin_range = self.get_counts_and_bins(self.bg, bins)
+                    backgroundbg = bg_bin_range[1] * (bgcounts[0] / bg_bin_range[0] + bgcounts[2] / bg_bin_range[2]) / 2
+                    inet_countsbg = bgcounts[1] - backgroundbg
+                    if verbose:
+                        print('background spec sidebands', backgroundbg)
+                        print('bg peak counts', bgcounts[1])
+
+                    bins = self.get_roi_windows(self.roi_pars[key], 0)
+                    speccounts, spec_bin_range = self.get_counts_and_bins(self.spec, bins)
+                    backgroundspec = spec_bin_range[1] * (
+                            speccounts[0] / spec_bin_range[0] + speccounts[2] / spec_bin_range[2]) / 2
+                    inet_counts = (speccounts[1] - backgroundspec) - inet_countsbg
+                    net_counts.append(inet_counts)
+                    if verbose:
+                        print("signal bg", backgroundspec)
+                        print("signal peak", speccounts[1])
+
+                unccounts = [[], []]
+                # [[tot_speclow, counts_target_gross, tot_spechigh], [tot_bglow, counts_bg_gross, tot_bghigh]]
+                for i in range(len(bins)):
+                    unccounts[0].append(np.sum(self.spec.cps_vals[bins[i][0][0]:bins[i][0][-1]]) * self.spec.livetime)
+                    unccounts[1].append(np.sum(self.bg.cps_vals[bins[i][0][0]:bins[i][0][-1]]) * self.spec.livetime)
+                s_target_gross = (unccounts[0][1]) ** 0.5
+                s_ROI_spec = ((unccounts[0][2] + unccounts[0][0]) ** 0.5) / 2
+                s_bg_gross = (unccounts[1][1]) ** 0.5
+                s_ROI_bg = ((unccounts[1][2] + unccounts[1][0]) ** 0.5) / 2
+                s = (s_target_gross ** 2 + s_ROI_spec ** 2 + s_bg_gross ** 2 + s_ROI_bg ** 2) ** 0.5
+                uncertainties.append(s)
+
+        return net_counts, uncertainties
+
 
