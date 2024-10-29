@@ -9,7 +9,7 @@ import plotly.graph_objs as go
 from bs4 import BeautifulSoup
 import urllib.request
 import PF
-import ROI
+import SideBand
 import re
 import json
 from NAA import naa_Isotopic_Abundance as nid
@@ -604,7 +604,7 @@ def get_counts(roi_counting_object, energies = None, verbose = True):  # input e
         peak_counts = roi_counting_object.get_counts()
         return peak_counts
     # Sideband Method
-    elif isinstance(roi_counting_object, ROI.ROI):
+    elif isinstance(roi_counting_object, SideBand.ROI):
         try:
             peak_counts, _ = roi_counting_object.get_counts_for_energies(energies, verbose)
             return peak_counts
