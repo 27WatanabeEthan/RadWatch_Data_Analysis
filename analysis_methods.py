@@ -519,11 +519,7 @@ def calculate_concentration(dataframes, name_in, name_out, flux, irr_start, irr_
                 else:
                     ni = NeutronIrradiation(irr_start, irr_stop, n_cm2_s=flux)
                 init_comp = ni.activate(x_val, initial=initial, activated=isotope)
-                if isinstance(init_comp.isotope.abundance, float): # For some reason abundance can be both a float
-                    abundance = init_comp.isotope.abundance/100    # or an uncertainity variable
-                else:
-                    abundance = init_comp.isotope.abundance.n/100
-                mass = init_comp.isotope.atomic_mass * init_comp.atoms_at(irr_stop) / 6.022e23 / abundance
+                mass = init_comp.isotope.atomic_mass * init_comp.atoms_at(irr_stop) / 6.022e23
                 concentrations.append(mass)
             except Exception as e:  # edited
                 print('Error')

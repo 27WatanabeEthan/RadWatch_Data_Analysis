@@ -23,12 +23,12 @@ def f_near(energy_array, energy):
 
 class PF(object):
     """
-    Peak Finder object
+    Peak Fitter object
     """
     def __init__(self, source_energies, spectrum, background=None,
                  source_activities=None, source_isotopes=None, branching_ratio=None):
         """
-        Initialization function of the Peak Finder (PF) object
+        Initialization function of the Peak Fitter (PF) object
 
         # Arguments:
         source_energies - the energies of the peaks \n
