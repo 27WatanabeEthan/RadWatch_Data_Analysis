@@ -73,7 +73,7 @@ class ROI(object):
         new_peak_energy = lambda E: int(float(E)) - (E_shift + (E_scale * int(float(E))))  # dani update 3/5/2024
         for peak_energy in self.roi_pars:
             self.roi_pars[f'{peak_energy}'][0] = int(round(new_peak_energy(peak_energy)))
-            print(str(peak_energy) + "keV peak changed to " + str(int(round(new_peak_energy(peak_energy)))) + "keV")
+            print(str(peak_energy) + " keV peak changed to " + str(int(round(new_peak_energy(peak_energy)))) + " keV")
 
     def get_roi_windows(self, key, spec_type=0):
         index = []
@@ -226,8 +226,8 @@ class ROI(object):
                     backgroundbg = bg_bin_range[1] * (bgcounts[0] / bg_bin_range[0] + bgcounts[2] / bg_bin_range[2]) / 2
                     inet_countsbg = bgcounts[1] - backgroundbg
                     if verbose:
-                        print('background spec sidebands', backgroundbg)
-                        print('bg peak counts', bgcounts[1])
+                        print('Background spectrum sidebands:', backgroundbg)
+                        print('Background peak counts:', bgcounts[1])
 
                     bins = self.get_roi_windows(self.roi_pars[key], 0)
                     speccounts, spec_bin_range = self.get_counts_and_bins(self.spec, bins)
@@ -236,8 +236,8 @@ class ROI(object):
                     inet_counts = (speccounts[1] - backgroundspec) - inet_countsbg
                     net_counts.append(inet_counts)
                     if verbose:
-                        print("signal bg", backgroundspec)
-                        print("signal peak", speccounts[1])
+                        print("Background signal:", backgroundspec)
+                        print("Peak signal:", speccounts[1])
 
                 unccounts = [[], []]
                 # [[tot_speclow, counts_target_gross, tot_spechigh], [tot_bglow, counts_bg_gross, tot_bghigh]]
