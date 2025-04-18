@@ -1,195 +1,268 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-
-# Input: Spec, Bg, E_Peak, side_bands(have a default)
-# Method: set_sidebands, get_counts
-
-
-class ROI(object):
-    def __init__(self, spec, bg, e_peaks, sub_type):
+class SideBand:
+    def __init__(self, spec, env_bg, e_peaks, sub_type):
         """
-        This function initiates an ROI object that requires a foreground and background spectrum, a list of energy
-        peaks that is to be observed [keV], and a subtype of either 0 (background is not subtracted before applying
-        ROI) or 1 (for spectra without double peaking). When initiated, the ROI object will come with a dictionary
-        of default parameters for each energy peak with the following indices: key = initial peak energy,
-        0 = calibrated peak energy, 1 = delta e, 2 = foreground roi windows, 3 = bg roi windows
+        Initializes the SideBand object to calculate net counts using the sideband method.
+
+        Parameters:
+        - spec: The raw sample spectrum (foreground).
+        - env_bg: The environmental background spectrum (reference background).
+        - e_peaks: List of energy peaks to analyze (in keV).
+        - sub_type: 0 for no environmental background subtraction, 1 for subtraction.
         """
         self.spec = spec
-        self.bg = bg
+        self.env_bg = env_bg
         self.sub_type = sub_type
         if sub_type == 0:
             self.bgsub = self.spec
         else:
-            self.bgsub = self.spec - self.bg
+            self.bgsub = self.spec - self.env_bg
         self.target_peaks = e_peaks
-        self.roi_pars = {}
-        for i in range(len(self.target_peaks)):
-            self.roi_pars["%s" % self.target_peaks[i]] = [self.target_peaks[i], 5, [[-2, -1], [-0.5, 0.5], [1, 2]], [[-2, -1], [-0.5, 0.5], [1, 2]]]
+        self.sideband_pars = {
+            f"{peak}": [peak, 5, [[-2, -1], [-0.5, 0.5], [1, 2]], [[-2, -1], [-0.5, 0.5], [1, 2]]]
+            for peak in e_peaks
+        }
 
     def set_sideband(self, peak_energy, delta_e, window, spec_type=0):
         """
-        This function sets the window and sidebands around a peak energy defined by the user, telling the computer
-        to consider each defined interval on the spectrum as peak counts or background counts. peak_energy is the
-        energy at which you're changing the sideband parameters to [keV]. delta_e is the amount of energy
-        multiplied to the intervals defined in the window, giving the energy intervals. Use this to quickly expand
-        or shrink the sidebands and window proportionally [keV]. window sets the intervals relative to delta_e. Use
-        this to fine tune around regions of interest on the spectrum. Example: roi.set_sideband(609, 5, [[-2, -1],
-        [-0.75, 0.75], [1, 2]], 0) assert type(peak_energy) == int or type(peak_energy) == float, "First argument
-        should be the value of the target peak that you want to set sidebands for."
-        """
-        assert isinstance(delta_e, int) or isinstance(delta_e, float), ("Second argument should be a number "
-                                                                        "designating delta_E.")
-        assert len(window) == 3 and len(window[0]) == 2 and len(window[1]) == 2 and len(window[2]) == 2, ("Third argument should be a list of lists designating "
-                                                                                                          "the window in the format of: [[#, #], [#, #], [#, #]]")
-        assert f'{peak_energy}' in self.roi_pars, (f"Set Sideband: {peak_energy} energy peak not found in ROI energies "
-                                                   f"list")
+        Sets the sideband windows for a specific peak.
 
-        self.roi_pars["%s" % peak_energy][1] = delta_e
+        Parameters:
+        - peak_energy: The energy of the peak (in keV).
+        - delta_e: Energy scaling factor for the windows.
+        - window: List of window intervals relative to delta_e.
+        - spec_type: 0 for foreground spectrum, 1 for environmental background.
+        """
+        assert isinstance(delta_e, (int, float)), "delta_e must be a number."
+        assert len(window) == 3 and all(len(w) == 2 for w in window), \
+            "Window must be a list of three [start, end] intervals."
+        assert f'{peak_energy}' in self.sideband_pars, \
+            f"Sideband: {peak_energy} energy peak not found in sideband parameters."
+
+        self.sideband_pars[f"{peak_energy}"][1] = delta_e
         if spec_type == 0:
-            self.roi_pars["%s" % peak_energy][2] = window
-        if spec_type == 1:
-            self.roi_pars["%s" % peak_energy][3] = window
+            self.sideband_pars[f"{peak_energy}"][2] = window
+        elif spec_type == 1:
+            self.sideband_pars[f"{peak_energy}"][3] = window
 
     def find_peak_energies(self, low=609, high=2614):
         """
-        This function changes the peak energy value to better center the roi window around where the peak visually
-        appears to be. Assumes there's a predominant signal at 609keV and 2614keV. Other low and high peaks may be
-        substituted as the second and third argument respectively [keV].
-        """
+        Adjust the peak energies based on observed peaks in the spectrum.
 
+        Parameters:
+        - low: Lower reference peak energy (default 609 keV).
+        - high: Higher reference peak energy (default 2614 keV).
+        """
         masklow = (self.spec.bin_centers_kev > (low - 15)) & (self.spec.bin_centers_kev < (low + 15))
-        maxbinlow = np.argmax(self.spec.counts[masklow])
+        maxbinlow = np.argmax(self.spec.counts_vals[masklow])
         maskhigh = (self.spec.bin_centers_kev > (high - 15)) & (self.spec.bin_centers_kev < (high + 15))
-        maxbinhigh = np.argmax(self.spec.counts[maskhigh])
+        maxbinhigh = np.argmax(self.spec.counts_vals[maskhigh])
 
         dElow = low - self.spec.bin_centers_kev[np.where(masklow)[0][0] + maxbinlow]
         dEhigh = high - self.spec.bin_centers_kev[np.where(maskhigh)[0][0] + maxbinhigh]
 
-        E_scale = (dEhigh - dElow) / (high - low)  # m
-        E_shift = dEhigh - high * E_scale  # b
+        E_scale = (dEhigh - dElow) / (high - low)
+        E_shift = dEhigh - high * E_scale
 
-        # new_peak_energy = lambda E: int(E) - (E_shift + (E_scale * int(E)))
-        new_peak_energy = lambda E: int(float(E)) - (E_shift + (E_scale * int(float(E))))  # dani update 3/5/2024
-        for peak_energy in self.roi_pars:
-            self.roi_pars[f'{peak_energy}'][0] = int(round(new_peak_energy(peak_energy)))
-            print(str(peak_energy) + "keV peak changed to " + str(int(round(new_peak_energy(peak_energy)))) + "keV")
+        new_peak_energy = lambda E: float(E) - (E_shift + (E_scale * float(E)))
+        for peak_energy in self.sideband_pars:
+            adjusted_energy = new_peak_energy(peak_energy)
+            self.sideband_pars[f'{peak_energy}'][0] = adjusted_energy
+            print(f"{peak_energy} keV peak adjusted to {adjusted_energy:.2f} keV")
 
-    def get_roi_windows(self, key, spec_type=0):
+    def get_sideband_windows(self, key, spec_type=0):
+        """
+        Retrieves indices for sideband windows.
+
+        Parameters:
+        - key: Sideband parameters for a specific peak.
+        - spec_type: 0 for foreground, 1 for environmental background.
+
+        Returns:
+        - index: List of indices for the sideband windows.
+        """
         index = []
         if spec_type == 0:
-            for i in range(3):
-                index.append(np.where((self.bgsub.bin_centers_kev > key[0] + key[2][i][0] * key[1]) * (
-                        self.bgsub.bin_centers_kev <= key[0] + key[2][i][1] * key[1])))
-        if spec_type == 1:
-            for i in range(3):
-                index.append(np.where((self.bg.bin_centers_kev > key[0] + key[3][i][0] * key[1]) * (
-                        self.bg.bin_centers_kev <= key[0] + key[3][i][1] * key[1])))
+            energy_array = self.bgsub.bin_centers_kev
+        else:
+            energy_array = self.env_bg.bin_centers_kev
+        window = key[2] if spec_type == 0 else key[3]
+        for i in range(3):
+            low = key[0] + window[i][0] * key[1]
+            high = key[0] + window[i][1] * key[1]
+            mask = (energy_array > low) & (energy_array <= high)
+            indices = np.where(mask)
+            index.append(indices)
         return index
 
     def get_counts_and_bins(self, spectra, bins):
+        """
+        Calculates counts and bin ranges for given bins.
+
+        Parameters:
+        - spectra: Spectrum object.
+        - bins: List of bin ranges.
+
+        Returns:
+        - counts: List of counts for each bin range.
+        - bin_range: List of bin widths for each bin range.
+        """
         counts = []
         bin_range = []
         for i in range(len(bins)):
-            counts.append(np.sum(spectra.cps_vals[bins[i][0][0]:bins[i][0][-1]]) * self.spec.livetime)
-            bin_range.append(bins[i][0][-1] - bins[i][0][0])
+            bin_indices = bins[i][0]
+            if len(bin_indices) == 0:
+                counts.append(0)
+                bin_range.append(0)
+                continue
+            start = bin_indices[0]
+            end = bin_indices[-1] + 1  # Include the last bin
+            counts.append(np.sum(spectra.counts_vals[start:end]))
+            bin_range.append(end - start)
         return counts, bin_range
 
     def get_counts(self, verbose=True):
-        # This function gives the counts and the uncertainty in [Bq].
         net_counts = []
         uncertainties = []
-        for key in self.roi_pars:
-            if self.sub_type == 1:
-                bins = self.get_roi_windows(self.roi_pars[key])
-                counts, bin_range = self.get_counts_and_bins(self.bgsub, bins)
-                # bg is the per-bin average background level determined from averaging the two side-band roi average
-                # bin values scaled by the number of peak bins
-                bg = bin_range[1] * (counts[0] / bin_range[0] + counts[2] / bin_range[2]) / 2
-                net_counts.append(counts[1] - bg)
-                if verbose:
-                    print("Peak counts at", self.roi_pars[key][0], "keV:", counts[1])
-                    print("Background counts:", self.roi_pars[key][0], "keV:", bg)
 
-            else:
-                bins = self.get_roi_windows(self.roi_pars[key], 1)
-                bgcounts, bg_bin_range = self.get_counts_and_bins(self.bg, bins)
-                backgroundbg = bg_bin_range[1] * (bgcounts[0] / bg_bin_range[0] + bgcounts[2] / bg_bin_range[2]) / 2
-                inet_countsbg = bgcounts[1] - backgroundbg
-                if verbose:
-                    print('background spec sidebands', backgroundbg)
-                    print('bg peak counts', bgcounts[1])
+        for key in self.sideband_pars:
+            pars = self.sideband_pars[key]
+            bins_spec = self.get_sideband_windows(pars, spec_type=0)
+            speccounts, spec_bin_range = self.get_counts_and_bins(self.spec, bins_spec)
+            bins_bg = self.get_sideband_windows(pars, spec_type=1)
+            bgcounts, bg_bin_range = self.get_counts_and_bins(self.env_bg, bins_bg)
 
-                bins = self.get_roi_windows(self.roi_pars[key], 0)
-                speccounts, spec_bin_range = self.get_counts_and_bins(self.spec, bins)
+            # Debugging output for bin ranges and counts
+            if verbose:
+                print(f"\nEnergy: {pars[0]} keV")
+                print(f"Foreground sidebands: Counts={speccounts}, Bin ranges={spec_bin_range}")
+                print(f"Background sidebands: Counts={bgcounts}, Bin ranges={bg_bin_range}")
+
+            # Background estimation for sample spectrum
+            if spec_bin_range[0] > 0 and spec_bin_range[2] > 0:
                 backgroundspec = spec_bin_range[1] * (
-                        speccounts[0] / spec_bin_range[0] + speccounts[2] / spec_bin_range[2]) / 2
-                inet_counts = (speccounts[1] - backgroundspec) - inet_countsbg
-                net_counts.append(inet_counts)
+                    speccounts[0] / spec_bin_range[0] + speccounts[2] / spec_bin_range[2]
+                ) / 2
+            else:
+                backgroundspec = 0
                 if verbose:
-                    print("signal bg", backgroundspec)
-                    print("signal peak", speccounts[1])
+                    print(f"Warning: Empty or invalid sideband bins for foreground at {pars[0]} keV.")
 
-            unccounts = [[], []]
-            # [[tot_speclow, counts_target_gross, tot_spechigh], [tot_bglow, counts_bg_gross, tot_bghigh]]
-            for i in range(len(bins)):
-                unccounts[0].append(np.sum(self.spec.cps_vals[bins[i][0][0]:bins[i][0][-1]]) * self.spec.livetime)
-                unccounts[1].append(np.sum(self.bg.cps_vals[bins[i][0][0]:bins[i][0][-1]]) * self.spec.livetime)
-            s_target_gross = (unccounts[0][1]) ** 0.5
-            s_ROI_spec = ((unccounts[0][2] + unccounts[0][0]) ** 0.5) / 2
-            s_bg_gross = (unccounts[1][1]) ** 0.5
-            s_ROI_bg = ((unccounts[1][2] + unccounts[1][0]) ** 0.5) / 2
-            s = (s_target_gross ** 2 + s_ROI_spec ** 2 + s_bg_gross ** 2 + s_ROI_bg ** 2) ** 0.5
+            # Background estimation for environmental background
+            if bg_bin_range[0] > 0 and bg_bin_range[2] > 0:
+                backgroundbg = bg_bin_range[1] * (
+                    bgcounts[0] / bg_bin_range[0] + bgcounts[2] / bg_bin_range[2]
+                ) / 2
+            else:
+                backgroundbg = 0
+                if verbose:
+                    print(f"Warning: Empty or invalid sideband bins for background at {pars[0]} keV.")
+
+            # Scale background counts to match sample spectrum's livetime
+            bg_scale_factor = self.spec.livetime / self.env_bg.livetime
+            scaled_bgcounts_peak = bgcounts[1] * bg_scale_factor
+            scaled_backgroundbg = backgroundbg * bg_scale_factor
+
+            # Debugging output for scaled background values
+            if verbose:
+                print(f"Scaled bg peak: {scaled_bgcounts_peak}, Scaled sideband bg: {scaled_backgroundbg}")
+                print(f"Signal peak counts: {speccounts[1]}, Backgroundspec: {backgroundspec}")
+
+            # Net counts calculation
+            inet_counts = (speccounts[1] - backgroundspec) - (scaled_bgcounts_peak - scaled_backgroundbg)
+
+            # Prevent negative counts
+            if inet_counts < 0:
+                if verbose:
+                    print(f"Correcting inet_counts for {pars[0]} keV from {inet_counts} to 0.")
+                inet_counts = 0
+
+            net_counts.append(inet_counts)
+            if verbose:
+                print(f"Net counts at {pars[0]} keV: {inet_counts}")
+
+            # Calculate uncertainties
+            unccounts_spec = []
+            for i in range(len(bins_spec)):
+                bin_indices = bins_spec[i][0]
+                if len(bin_indices) == 0:
+                    unccounts_spec.append(0)
+                    continue
+                start = bin_indices[0]
+                end = bin_indices[-1] + 1
+                unccounts_spec.append(np.sum(self.spec.counts_vals[start:end]))
+
+            unccounts_bg = []
+            for i in range(len(bins_bg)):
+                bin_indices = bins_bg[i][0]
+                if len(bin_indices) == 0:
+                    unccounts_bg.append(0)
+                    continue
+                start = bin_indices[0]
+                end = bin_indices[-1] + 1
+                unccounts_bg.append(np.sum(self.env_bg.counts_vals[start:end]) * bg_scale_factor)
+
+            # Debugging output for uncertainties
+            if verbose:
+                print(f"Uncertainty components for {pars[0]} keV: Foreground={unccounts_spec}, Background={unccounts_bg}")
+
+            s_target_gross = np.sqrt(unccounts_spec[1])
+            s_sideband_spec = np.sqrt(unccounts_spec[0] + unccounts_spec[2]) / 2
+            s_bg_gross = np.sqrt(unccounts_bg[1])
+            s_sideband_bg = np.sqrt(unccounts_bg[0] + unccounts_bg[2]) / 2
+            s = np.sqrt(s_target_gross**2 + s_sideband_spec**2 + s_bg_gross**2 + s_sideband_bg**2)
             uncertainties.append(s)
 
         return net_counts, uncertainties
-    
+
+
     def f_near(self, a, a0):
         idx = np.abs(a - a0).argmin()
         return idx
 
-    def plot_peak_region(self, spectrum, source_energies=None, key=None, spec_type=0):
-        assert f'{key}' in self.roi_pars, f"Plot Peak Region: {key} energy peak not found in ROI energies list"
-        target_peaks = self.target_peaks
-        spec = spectrum
-        counts = spec.counts_vals
-        energies = spec.bin_centers_kev
-        idx = self.f_near(energies,key)
-        roi_low = idx - 50
-        roi_high = idx + 50
+    def plot_peak_region(self, spectrum, key=None, spec_type=0):
+        """
+        Plots the peak region with sidebands highlighted.
+
+        Parameters:
+        - spectrum: Spectrum object to plot.
+        - key: Energy peak to plot.
+        - spec_type: 0 for foreground, 1 for environmental background.
+        """
+        assert f'{key}' in self.sideband_pars, f"Plot Peak Region: {key} energy peak not found in sideband parameters"
+        counts = spectrum.counts_vals
+        energies = spectrum.bin_centers_kev
+        idx = self.f_near(energies, float(key))
+        roi_low = max(idx - 50, 0)
+        roi_high = min(idx + 50, len(energies))
 
         plot_counts = counts[roi_low:roi_high]
         plot_energies = energies[roi_low:roi_high]
 
-        roi_low_bins,roi_peak_bins,roi_high_bins = self.get_roi_windows(self.roi_pars[f'{key}'],spec_type)
-        rlow = roi_low_bins[0][0]
-        rhi = roi_high_bins[0][-1]
-        plot_counts = counts[rlow:rhi]
-        plot_energies = energies[rlow:rhi]
+        bins = self.get_sideband_windows(self.sideband_pars[key], spec_type=spec_type)
+        low_bins = bins[0][0]
+        peak_bins = bins[1][0]
+        high_bins = bins[2][0]
 
-        rlow = roi_low_bins[0][0]
-        rhi = roi_low_bins[0][-1]
-        low_counts = counts[rlow:rhi]
-        low_energies = energies[rlow:rhi]
+        low_counts = counts[low_bins]
+        low_energies = energies[low_bins]
 
-        rlow = roi_high_bins[0][0]
-        rhi = roi_high_bins[0][-1]
-        high_counts = counts[rlow:rhi]
-        high_energies = energies[rlow:rhi]
+        peak_counts = counts[peak_bins]
+        peak_energies = energies[peak_bins]
 
-        rlow = roi_peak_bins[0][0]
-        rhi = roi_peak_bins[0][-1]
-        peak_counts = counts[rlow:rhi]
-        peak_energies = energies[rlow:rhi]
+        high_counts = counts[high_bins]
+        high_energies = energies[high_bins]
 
-        fig,ax = plt.subplots()
-        ax.plot(plot_energies,plot_counts)
-        ax.fill_between(low_energies,0,low_counts,facecolor = 'green',interpolate=True)
-        ax.fill_between(high_energies,0,high_counts,facecolor = 'red',interpolate=True)
-        ax.fill_between(peak_energies,0,peak_counts,facecolor = 'blue',interpolate=True)
+        fig, ax = plt.subplots()
+        ax.plot(plot_energies, plot_counts)
+        ax.fill_between(low_energies, 0, low_counts, facecolor='green', interpolate=True)
+        ax.fill_between(high_energies, 0, high_counts, facecolor='red', interpolate=True)
+        ax.fill_between(peak_energies, 0, peak_counts, facecolor='blue', interpolate=True)
         ax.set_yscale('log')
-        plt.title("%s Peak" %key)
-    
+        plt.title(f"{key} keV Peak")
+
     def get_counts_for_energies(self, energies, verbose=True):
         """
         Returns the counts and uncertainties for specific energies.
@@ -206,51 +279,103 @@ class ROI(object):
         uncertainties = []
 
         for energy in energies:
-            # Check if the energy has a corresponding ROI in self.roi_pars
-            if f'{energy}' in self.roi_pars:
-                key = f'{energy}'
+            key = f'{energy}'
+            if key in self.sideband_pars:
+                pars = self.sideband_pars[key]
                 if self.sub_type == 1:
-                    bins = self.get_roi_windows(self.roi_pars[key])
+                    bins = self.get_sideband_windows(pars)
                     counts, bin_range = self.get_counts_and_bins(self.bgsub, bins)
-                    # bg is the per-bin average background level determined from averaging the two side-band roi average
-                    # bin values scaled by the number of peak bins
-                    bg = bin_range[1] * (counts[0] / bin_range[0] + counts[2] / bin_range[2]) / 2
-                    net_counts.append(counts[1] - bg)
+                    if bin_range[0] > 0 and bin_range[2] > 0:
+                        bg = bin_range[1] * (counts[0] / bin_range[0] + counts[2] / bin_range[2]) / 2
+                    else:
+                        bg = 0
+                    net_count = counts[1] - bg
+                    net_counts.append(net_count)
                     if verbose:
-                        print("Peak counts at", self.roi_pars[key][0], "keV:", counts[1])
-                        print("Background counts:", self.roi_pars[key][0], "keV:", bg)
+                        print(f"Peak counts at {pars[0]} keV: {counts[1]}")
+                        print(f"Background counts at {pars[0]} keV: {bg}")
+
+                    # Calculate uncertainties
+                    unccounts_spec = []
+                    for i in range(len(bins)):
+                        bin_indices = bins[i][0]
+                        if len(bin_indices) == 0:
+                            unccounts_spec.append(0)
+                            continue
+                        start = bin_indices[0]
+                        end = bin_indices[-1] + 1
+                        unccounts_spec.append(np.sum(self.bgsub.counts_vals[start:end]))
+
+                    s_target_gross = np.sqrt(unccounts_spec[1])
+                    s_sideband_spec = np.sqrt(unccounts_spec[0] + unccounts_spec[2]) / 2
+                    s = np.sqrt(s_target_gross ** 2 + s_sideband_spec ** 2)
+                    uncertainties.append(s)
 
                 else:
-                    bins = self.get_roi_windows(self.roi_pars[key], 1)
-                    bgcounts, bg_bin_range = self.get_counts_and_bins(self.bg, bins)
-                    backgroundbg = bg_bin_range[1] * (bgcounts[0] / bg_bin_range[0] + bgcounts[2] / bg_bin_range[2]) / 2
-                    inet_countsbg = bgcounts[1] - backgroundbg
-                    if verbose:
-                        print('background spec sidebands', backgroundbg)
-                        print('bg peak counts', bgcounts[1])
+                    bins_spec = self.get_sideband_windows(pars, spec_type=0)
+                    speccounts, spec_bin_range = self.get_counts_and_bins(self.spec, bins_spec)
+                    bins_bg = self.get_sideband_windows(pars, spec_type=1)
+                    bgcounts, bg_bin_range = self.get_counts_and_bins(self.env_bg, bins_bg)
 
-                    bins = self.get_roi_windows(self.roi_pars[key], 0)
-                    speccounts, spec_bin_range = self.get_counts_and_bins(self.spec, bins)
-                    backgroundspec = spec_bin_range[1] * (
-                            speccounts[0] / spec_bin_range[0] + speccounts[2] / spec_bin_range[2]) / 2
-                    inet_counts = (speccounts[1] - backgroundspec) - inet_countsbg
-                    net_counts.append(inet_counts)
-                    if verbose:
-                        print("signal bg", backgroundspec)
-                        print("signal peak", speccounts[1])
+                    if spec_bin_range[0] > 0 and spec_bin_range[2] > 0:
+                        backgroundspec = spec_bin_range[1] * (
+                            speccounts[0] / spec_bin_range[0] + speccounts[2] / spec_bin_range[2]
+                        ) / 2
+                    else:
+                        backgroundspec = 0
 
-                unccounts = [[], []]
-                # [[tot_speclow, counts_target_gross, tot_spechigh], [tot_bglow, counts_bg_gross, tot_bghigh]]
-                for i in range(len(bins)):
-                    unccounts[0].append(np.sum(self.spec.cps_vals[bins[i][0][0]:bins[i][0][-1]]) * self.spec.livetime)
-                    unccounts[1].append(np.sum(self.bg.cps_vals[bins[i][0][0]:bins[i][0][-1]]) * self.spec.livetime)
-                s_target_gross = (unccounts[0][1]) ** 0.5
-                s_ROI_spec = ((unccounts[0][2] + unccounts[0][0]) ** 0.5) / 2
-                s_bg_gross = (unccounts[1][1]) ** 0.5
-                s_ROI_bg = ((unccounts[1][2] + unccounts[1][0]) ** 0.5) / 2
-                s = (s_target_gross ** 2 + s_ROI_spec ** 2 + s_bg_gross ** 2 + s_ROI_bg ** 2) ** 0.5
-                uncertainties.append(s)
+                    if bg_bin_range[0] > 0 and bg_bin_range[2] > 0:
+                        backgroundbg = bg_bin_range[1] * (
+                            bgcounts[0] / bg_bin_range[0] + bgcounts[2] / bg_bin_range[2]
+                        ) / 2
+                    else:
+                        backgroundbg = 0
+
+                    bg_scale_factor = self.spec.livetime / self.env_bg.livetime
+                    scaled_bgcounts_peak = bgcounts[1] * bg_scale_factor
+                    scaled_backgroundbg = backgroundbg * bg_scale_factor
+
+                    net_count = (speccounts[1] - backgroundspec) - (scaled_bgcounts_peak - scaled_backgroundbg)
+
+                    if net_count < 0:
+                        net_count = 0
+
+                    net_counts.append(net_count)
+                    if verbose:
+                        print(f"Signal background at {pars[0]} keV: {backgroundspec}")
+                        print(f"Signal peak counts at {pars[0]} keV: {speccounts[1]}")
+
+                    # Calculate uncertainties
+                    unccounts_spec = []
+                    for i in range(len(bins_spec)):
+                        bin_indices = bins_spec[i][0]
+                        if len(bin_indices) == 0:
+                            unccounts_spec.append(0)
+                            continue
+                        start = bin_indices[0]
+                        end = bin_indices[-1] + 1
+                        unccounts_spec.append(np.sum(self.spec.counts_vals[start:end]))
+
+                    unccounts_bg = []
+                    for i in range(len(bins_bg)):
+                        bin_indices = bins_bg[i][0]
+                        if len(bin_indices) == 0:
+                            unccounts_bg.append(0)
+                            continue
+                        start = bin_indices[0]
+                        end = bin_indices[-1] + 1
+                        unccounts_bg.append(np.sum(self.env_bg.counts_vals[start:end]) * bg_scale_factor)
+
+                    s_target_gross = np.sqrt(unccounts_spec[1])
+                    s_sideband_spec = np.sqrt(unccounts_spec[0] + unccounts_spec[2]) / 2
+                    s_bg_gross = np.sqrt(unccounts_bg[1])
+                    s_sideband_bg = np.sqrt(unccounts_bg[0] + unccounts_bg[2]) / 2
+                    s = np.sqrt(s_target_gross**2 + s_sideband_spec**2 + s_bg_gross**2 + s_sideband_bg**2)
+                    uncertainties.append(s)
+            else:
+                net_counts.append(0)
+                uncertainties.append(0)
+                if verbose:
+                    print(f"Energy {energy} not found in sideband parameters.")
 
         return net_counts, uncertainties
-
-

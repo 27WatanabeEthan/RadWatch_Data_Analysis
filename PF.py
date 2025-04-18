@@ -13,8 +13,8 @@ def f_near(energy_array, energy):
     """
     Finds index of closest energy in spectrum to that of the characteristic energy
 
-    # Arguments: 
-    energy_array - list of energies in a spectrum \n 
+    # Arguments:
+    energy_array - list of energies in a spectrum \n
     energy - the energy to find the index of
     """
     idx = np.abs(energy_array - energy).argmin()
@@ -73,13 +73,13 @@ class PF(object):
         spec_energies = sub_spec.bin_centers_kev  # all energies
         integrals = []
         integrals_unc = []
-        model = ['gauss', 'line', 'erf'] 
+        model = ['gauss', 'line', 'erf']
         for i, n in enumerate(self.source_energies):
             offset = (np.sqrt(n/50)) + 10
             self.fitters.append(
                 bq.core.fitting.Fitter(model, x=sub_spec.bin_indices, y=sub_spec.cps_vals, y_unc=sub_spec.cps_uncs))
             idx = f_near(spec_energies, n)
-            
+
             self.fitters[i].set_roi(idx - offset, idx + offset)
             self.fitters[i].fit()
             amp = self.fitters[i].result.params['gauss_amp'].value

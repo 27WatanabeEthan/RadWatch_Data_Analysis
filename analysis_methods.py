@@ -1,19 +1,28 @@
 import becquerel as bq
 from becquerel.tools.isotope import Isotope
 from becquerel.tools.isotope_qty import IsotopeQuantity, NeutronIrradiation
+from becquerel import Spectrum
 import numpy as np
 import math as m
+import warnings
 import pandas as pd
 import matplotlib.pyplot as plt
 import plotly.graph_objs as go
 from bs4 import BeautifulSoup
 import urllib.request
+from uncertainties import unumpy
+from uncertainties import ufloat, nominal_value, std_dev
+import datetime
 import PF
 import SideBand
+import interpolation_ROI
 import re
 import json
+import logging
 from NAA import naa_Isotopic_Abundance as nid
 from NAA import naa_np_reactions as npr
+from bs4 import BeautifulSoup  # Ensure BeautifulSoup is imported if used
+import requests  # Assuming requests is used within urlcreator
 
 def normal(x):
     return np.log(x / 1461)
@@ -65,7 +74,7 @@ class Efficiency(object):
 
     def func3(self, x):
         """
-        Returns an efficiency value at a given x using the coefficients of the fit from the Efficiency object. 
+        Returns an efficiency value at a given x using the coefficients of the fit from the Efficiency object.
         The x values are normalized to the K-40 peak (1461 keV)
 
         # Arguments:
@@ -80,7 +89,7 @@ class Efficiency(object):
 
     def func3_error(self, x, side):
         """
-        Returns the error of the fit function by producing a random distribution using the fit parameters. 
+        Returns the error of the fit function by producing a random distribution using the fit parameters.
 
         # Arguments:
         x - an energy value in keV \n
@@ -112,7 +121,7 @@ class Efficiency(object):
 
     def new_func_upper(self, x):
         """
-        Returns the upper bound value of func3_error raised to the power of e 
+        Returns the upper bound value of func3_error raised to the power of e
 
         # Arguments:
         x - an energy value in keV
@@ -121,7 +130,7 @@ class Efficiency(object):
 
     def new_func_lower(self, x):
         """
-        Returns the lower bound value of func3_error raised to the power of e 
+        Returns the lower bound value of func3_error raised to the power of e
 
         # Arguments:
         x - an energy value in keV
@@ -361,7 +370,7 @@ def urlcreator(abb, A_0):
     try:
         html = urllib.request.urlopen(url)
         bslink = BeautifulSoup(html, 'lxml')
-    except Exception as e:  
+    except Exception as e:
         print(e)
         print(f"Could not retrieve cross section data for isotope: {abb.capitalize() + A_num}. Will be removed from dataframe")
         bslink = None
@@ -390,13 +399,22 @@ def efficiency(roi_result, source_activities, branching_ratio, roi_uncer, activi
     return eff, eff_uncer
 
 
+
+# Configure logging
+logging.basicConfig(
+    filename='xsec_data_debug.log',
+    level=logging.DEBUG,
+    format='%(asctime)s:%(levelname)s:%(message)s'
+)
+
+
 def xsec_data(abb, A_0, reaction = '(n,γ)', energy = 'thermal'):
     """
     Extracts data from the iaea website
 
     # Arguments:
     abb - The elemental symbol for a given element, such as Na for sodium or Cs for cesium \n
-    A_0 - The mass number of a given element, such as 137 for Cs-137    
+    A_0 - The mass number of a given element, such as 137 for Cs-137
     """
     bslink = urlcreator(abb, A_0)
     if bslink is None: return None
@@ -443,6 +461,7 @@ def xsec_data(abb, A_0, reaction = '(n,γ)', energy = 'thermal'):
     return None
 
 
+
 def get_initial_isotopes(isotopes):
     """
     Returns the list of original isotopes that were irradiated
@@ -458,7 +477,7 @@ def get_initial_isotopes(isotopes):
             iso_name = iso_name[0] + iso_name[1].lower()
         iso_A = int(re.findall("[0-9]+", iso)[0])
         iso_A0 = iso_A - 1
-        np_parent = npr.np_reaction(iso_name + str(iso_A)) 
+        np_parent = npr.np_reaction(iso_name + str(iso_A))
         n_gamma_parent = iso_name + str(iso_A0)
         if np_parent != None and n_gamma_parent.upper() not in nid.natural_isotope_dict:
             init_isotopes.append(np_parent.capitalize())
@@ -494,19 +513,19 @@ def calculate_concentration(dataframes, name_in, name_out, flux, irr_start, irr_
             np_parent = npr.np_reaction(iso_name + str(iso_A)) # Gets the parent for the (n,p) reaction
             try:
                 # Checking if it is a (n,gamma) or (n,p) reaction
-                if np_parent != None: 
+                if np_parent != None:
                     if iso_name.upper() + str(iso_A0) not in nid.natural_isotope_dict:
                         p_iso_name = np_parent[0:2]
                         x_val = xsec_data(p_iso_name, iso_A, '(n,p)', 'fast')
                         initial = Isotope(np_parent)
                         is_fast = True
-                    else: 
-                        x_val = xsec_data(iso_name, iso_A0) 
+                    else:
+                        x_val = xsec_data(iso_name, iso_A0)
                         initial = Isotope(iso_name + str(iso_A0))
                 else:
                     x_val = xsec_data(iso_name, iso_A0)
                     initial = Isotope(iso_name + str(iso_A0))
-                
+
                 # Sometimes we cannot we retrieve the cross section
                 if x_val is None:
                     dropped_istopes.append(i)
@@ -537,6 +556,9 @@ def calculate_concentration(dataframes, name_in, name_out, flux, irr_start, irr_
     return dataframes
 
 
+
+
+
 def apply_ecal(spec, e_cal):
     """
     Returns a spectra after being calibrated with a linear calibrated fit
@@ -552,40 +574,95 @@ def apply_ecal(spec, e_cal):
     return spec
 
 
-def get_energies(spec):
-    """
-    Returns the peak energies using becquerel's peak finder as an integer
 
-    # Arguments:
-    spec - the becquerel spectra object being analyzed
+def get_energies(sample_spec, snr= 5, verbose=True):
     """
-    kernel = bq.GaussianPeakFilter(662, 3, fwhm_at_0=0.2)  # 3 keV FWHM at 662 keV taken from experimental values
-    finder = bq.PeakFinder(spec, kernel)
-    plt.figure()
-    plt.plot(spec.counts_vals.clip(1e-1), label='Raw spectrum')
-    plt.plot(finder._peak_plus_bkg.clip(1e-1), label='Peaks+Continuum')
-    plt.plot(finder._bkg.clip(1e-1), label='Continuum')
-    plt.plot(finder._signal.clip(1e-1), label='Peaks')
+    Returns the peak energies using becquerel's peak finder on the background-subtracted data.
+
+    Parameters:
+        sample_spec (Spectrum): The background-subtracted Spectrum object being analyzed.
+        verbose (bool): If True, prints detailed debug information.
+
+    Returns:
+        np.array: Array of detected peak energies.
+    """
+    # Proceed with peak finding on the counts data
+    kernel = bq.GaussianPeakFilter(662, 3, fwhm_at_0=0.2)
+    finder = bq.PeakFinder(sample_spec, kernel)
+
+    # Optional plotting for debugging - replicate original plots
+
+    # Plot the background-subtracted counts spectrum and components
+    plt.figure(figsize=(10, 6))
+    plt.plot(
+        sample_spec.bin_centers_kev,
+        sample_spec.counts_vals.clip(1e-1),
+        label='Background-subtracted Counts'
+    )
+    plt.plot(
+        sample_spec.bin_centers_kev,
+        finder._peak_plus_bkg.clip(1e-1),
+        label='Peaks + Continuum'
+    )
+    plt.plot(
+        sample_spec.bin_centers_kev,
+        finder._bkg.clip(1e-1),
+        label='Continuum'
+    )
+    plt.plot(
+        sample_spec.bin_centers_kev,
+        finder._signal.clip(1e-1),
+        label='Peaks'
+    )
     plt.yscale('log')
-    plt.xlim(0, len(spec))
-    plt.ylim(3e-1)
-    plt.xlabel('Channels')
+    plt.xlim(sample_spec.bin_edges_kev[0], sample_spec.bin_edges_kev[-1])
+    plt.xlabel('Energy (keV)')
     plt.ylabel('Counts')
     plt.legend()
     plt.tight_layout()
+    plt.title('Background-subtracted Spectrum and Peak Finding Components')
+    plt.show()
 
+    # Reset and find peaks
     finder.reset()
-    finder.find_peaks(min_snr=10, xmin=0)
+    finder.find_peaks(min_snr= snr, xmin=sample_spec.bin_edges_kev[0])
 
-    plt.figure()
-    plt.title('find_peaks')
+    # Plot the detected peaks
+    plt.figure(figsize=(10, 6))
+    plt.title('Detected Peaks on Background-subtracted Spectrum (Counts)')
     finder.plot()
     plt.tight_layout()
+    plt.show()
 
-    energies = np.take(spec.bin_edges_kev, finder.centroids)
-    print(f"Energies: {np.round(energies, 2)}")
+    energies = np.take(sample_spec.bin_centers_kev, finder.centroids)
     energies = np.round(energies, 2)
+
+    if verbose:
+        print(f"Detected Peak Energies: {energies}")
+
     return energies
+
+
+def compare_peaks(raw, sub, tolerance=0.5):
+    matches = []
+    raw_only = []
+    sub_only = []
+
+    for energy_raw in raw:
+        found = False
+        for energy_sub in sub:
+            if abs(energy_raw - energy_sub) <= tolerance:
+                matches.append((energy_raw, energy_sub))
+                found = True
+                break
+        if not found:
+            raw_only.append(energy_raw)
+
+    for energy_sub in sub:
+        if not any(abs(energy_raw - energy_sub) <= tolerance for energy_raw in raw):
+            sub_only.append(energy_sub)
+
+    return matches, raw_only, sub_only
 
 # Deprecated
 def get_counts(roi_counting_object, energies = None, verbose = True):  # input energies
@@ -611,21 +688,10 @@ def get_counts(roi_counting_object, energies = None, verbose = True):  # input e
     elif isinstance(roi_counting_object, list):
         peak_counts, uncertainties = 0, 0
         return peak_counts, uncertainties
-    
+
     else:
         print('The only available method options are "peakfinder", "sideband", and "interpolation".')
 
-# Unused
-# def peakfit(peak_counts, uncertainties):
-#     for i in range(len(peak_counts)):
-#         try:
-#             peakfitter.fitters[i].custom_plot()
-#         except:
-#             pass
-#     # determine where to cut off overflow bin
-#     # organize into matrix [energy;count(30min);count(3hr);count(24hr)]
-#     return
-#
 
 def matrix(counts_list, energies_list):
     """
@@ -693,7 +759,7 @@ def element_weight(Activity, M_A, iso_abundance, hl, flux, xs, Tirrad, dt):
 def add_isotope(df, isotope, energies, branching_ratios):
     """
     Adds a row to the dataframe and then returns the new dataframe. Meant to be used after
-    naa_isotope_analyzer.py 
+    naa_isotope_analyzer.py
 
     # Arguments:
     df - dataframe of isotopes \n
@@ -703,3 +769,73 @@ def add_isotope(df, isotope, energies, branching_ratios):
     """
     new_row = {'isotopes': isotope, 'energies': energies, 'branching_ratios': branching_ratios}
     return df._append(new_row, ignore_index=True)
+
+
+def subtract_background(sample_spec: Spectrum, background_spec: Spectrum) -> Spectrum:
+    """
+    Subtracts the background spectrum from the sample spectrum,
+    scaling the background counts to match the sample's livetime,
+    and propagates uncertainties.
+
+    Arguments:
+        sample_spec (Spectrum): The sample Spectrum object with counts and livetime.
+        background_spec (Spectrum): The background Spectrum object with counts and livetime.
+
+    Returns:
+        Spectrum: A new Spectrum object with background-subtracted counts and uncertainties.
+    """
+
+    # Type checking
+    if not isinstance(sample_spec, Spectrum) or not isinstance(background_spec, Spectrum):
+        raise TypeError("Both sample_spec and background_spec must be instances of Spectrum.")
+        #I think in the future, we can expand this to work with spectral data
+        #that is in the form of .csv with livetimes provided.
+
+    # Ensure both spectra are calibrated
+    if not sample_spec.is_calibrated or not background_spec.is_calibrated:
+        raise ValueError("Both spectra must be calibrated before subtraction.")
+        #another becquerel Spectrum object/class property.
+        #Can do spec1.calibrate_like(spec2) if one is calibrated
+
+    # Ensure bin edges match
+    if not np.array_equal(sample_spec.bin_edges_kev, background_spec.bin_edges_kev):
+        raise ValueError("Sample and background spectra must have identical bin edges for subtraction.")
+
+    # Ensure both spectra have livetimes
+    if sample_spec.livetime is None or background_spec.livetime is None:
+        raise ValueError("Both sample and background spectra must have livetimes.")
+
+    # Ensure livetimes are positive
+    if sample_spec.livetime <= 0 or background_spec.livetime <= 0:
+        raise ValueError("Livetime must be positive and non-zero.")
+
+    # Scale the background counts to match the sample's livetime
+    scale_factor = sample_spec.livetime / background_spec.livetime
+    scaled_background_counts = background_spec.counts_vals * scale_factor
+    scaled_background_uncs = background_spec.counts_uncs * scale_factor
+
+    # Subtract scaled background counts from sample counts
+    net_counts_vals = sample_spec.counts_vals - scaled_background_counts
+    net_counts_uncs = np.sqrt(sample_spec.counts_uncs**2 + scaled_background_uncs**2)
+
+    # Handle negative counts by setting them to zero and issuing a warning
+    negative_mask = net_counts_vals < 0
+    if np.any(negative_mask):
+        warnings.warn(
+            "Some bins have negative counts after background subtraction. These bins are set to zero.",
+            UserWarning
+        )
+        net_counts_vals[negative_mask] = 0
+        net_counts_uncs[negative_mask] = 0
+
+    # Create a new Spectrum object with adjusted counts and uncertainties
+    net_spectrum = Spectrum(
+        counts=net_counts_vals,
+        uncs=net_counts_uncs,
+        bin_edges_kev=sample_spec.bin_edges_kev,
+        livetime=sample_spec.livetime,
+        realtime=sample_spec.realtime,
+        **sample_spec.attrs  # Retain other attributes
+    )
+
+    return net_spectrum
