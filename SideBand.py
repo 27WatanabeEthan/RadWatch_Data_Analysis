@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 
 
 class ROI(object):
-    def __init__(self, spec, bg, e_peaks, sub_type):
+    def __init__(self, spec, bg, e_peaks, sub_type=1):
         """
         This function initiates an ROI object that requires a foreground and background spectrum, a list of energy
         peaks that is to be observed [keV], and a subtype of either 0 (background is not subtracted before applying
