@@ -12,6 +12,8 @@ import PF
 import SideBand
 import re
 import json
+import sys
+sys.path.insert(0, r'.')
 from NAA import naa_Isotopic_Abundance as nid
 from NAA import naa_np_reactions as npr
 
