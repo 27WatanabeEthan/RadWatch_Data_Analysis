@@ -25,7 +25,8 @@ class ROI(object):
         self.target_peaks = e_peaks
         self.roi_pars = {}
         for i in range(len(self.target_peaks)):
-            self.roi_pars["%s" % self.target_peaks[i]] = [self.target_peaks[i], 5, [[-2, -1], [-0.5, 0.5], [1, 2]], [[-2, -1], [-0.5, 0.5], [1, 2]]]
+            self.roi_pars["%s" % self.target_peaks[i]] = [self.target_peaks[i], 5,
+                                                          [[-2, -1], [-0.5, 0.5], [1, 2]], [[-2, -1], [-0.5, 0.5], [1, 2]]]
 
     def set_sideband(self, peak_energy, delta_e, window, spec_type=0):
         """
@@ -70,7 +71,7 @@ class ROI(object):
         E_shift = dEhigh - high * E_scale  # b
 
         # new_peak_energy = lambda E: int(E) - (E_shift + (E_scale * int(E)))
-        new_peak_energy = lambda E: int(float(E)) - (E_shift + (E_scale * int(float(E))))  # dani update 3/5/2024
+        def new_peak_energy(E): return int(float(E)) - (E_shift + (E_scale * int(float(E))))  # dani update 3/5/2024
         for peak_energy in self.roi_pars:
             self.roi_pars[f'{peak_energy}'][0] = int(round(new_peak_energy(peak_energy)))
             print(str(peak_energy) + " keV peak changed to " + str(int(round(new_peak_energy(peak_energy)))) + " keV")
@@ -80,11 +81,11 @@ class ROI(object):
         if spec_type == 0:
             for i in range(3):
                 index.append(np.where((self.bgsub.bin_centers_kev > key[0] + key[2][i][0] * key[1]) * (
-                        self.bgsub.bin_centers_kev <= key[0] + key[2][i][1] * key[1])))
+                    self.bgsub.bin_centers_kev <= key[0] + key[2][i][1] * key[1])))
         if spec_type == 1:
             for i in range(3):
                 index.append(np.where((self.bg.bin_centers_kev > key[0] + key[3][i][0] * key[1]) * (
-                        self.bg.bin_centers_kev <= key[0] + key[3][i][1] * key[1])))
+                    self.bg.bin_centers_kev <= key[0] + key[3][i][1] * key[1])))
         return index
 
     def get_counts_and_bins(self, spectra, bins):
@@ -115,7 +116,7 @@ class ROI(object):
                 bins = self.get_roi_windows(self.roi_pars[key], 1)
                 bgcounts, bg_bin_range = self.get_counts_and_bins(self.bg, bins)
                 backgroundbg = bg_bin_range[1] * (bgcounts[0] / bg_bin_range[0] + bgcounts[2] / bg_bin_range[2]) / 2
-                inet_countsbg = bgcounts[1] - backgroundbg
+                inet_countsbg = (bgcounts[1] - backgroundbg) / self.bg.livetime
                 if verbose:
                     print('background spec sidebands', backgroundbg)
                     print('bg peak counts', bgcounts[1])
@@ -123,8 +124,9 @@ class ROI(object):
                 bins = self.get_roi_windows(self.roi_pars[key], 0)
                 speccounts, spec_bin_range = self.get_counts_and_bins(self.spec, bins)
                 backgroundspec = spec_bin_range[1] * (
-                        speccounts[0] / spec_bin_range[0] + speccounts[2] / spec_bin_range[2]) / 2
-                inet_counts = (speccounts[1] - backgroundspec) - inet_countsbg
+                    speccounts[0] / spec_bin_range[0] + speccounts[2] / spec_bin_range[2]) / 2
+                inet_counts = ((speccounts[1] - backgroundspec) /
+                               self.spec.livetime - inet_countsbg) * self.spec.livetime
                 net_counts.append(inet_counts)
                 if verbose:
                     print("signal bg", backgroundspec)
@@ -143,7 +145,7 @@ class ROI(object):
             uncertainties.append(s)
 
         return net_counts, uncertainties
-    
+
     def f_near(self, a, a0):
         idx = np.abs(a - a0).argmin()
         return idx
@@ -152,16 +154,16 @@ class ROI(object):
         assert f'{key}' in self.roi_pars, f"Plot Peak Region: {key} energy peak not found in ROI energies list"
         target_peaks = self.target_peaks
         spec = spectrum
-        counts = spec.counts_vals
+        counts = spec.cps_vals
         energies = spec.bin_centers_kev
-        idx = self.f_near(energies,key)
+        idx = self.f_near(energies, key)
         roi_low = idx - 50
         roi_high = idx + 50
 
         plot_counts = counts[roi_low:roi_high]
         plot_energies = energies[roi_low:roi_high]
 
-        roi_low_bins,roi_peak_bins,roi_high_bins = self.get_roi_windows(self.roi_pars[f'{key}'],spec_type)
+        roi_low_bins, roi_peak_bins, roi_high_bins = self.get_roi_windows(self.roi_pars[f'{key}'], spec_type)
         rlow = roi_low_bins[0][0]
         rhi = roi_high_bins[0][-1]
         plot_counts = counts[rlow:rhi]
@@ -182,14 +184,14 @@ class ROI(object):
         peak_counts = counts[rlow:rhi]
         peak_energies = energies[rlow:rhi]
 
-        fig,ax = plt.subplots()
-        ax.plot(plot_energies,plot_counts)
-        ax.fill_between(low_energies,0,low_counts,facecolor = 'green',interpolate=True)
-        ax.fill_between(high_energies,0,high_counts,facecolor = 'red',interpolate=True)
-        ax.fill_between(peak_energies,0,peak_counts,facecolor = 'blue',interpolate=True)
+        fig, ax = plt.subplots()
+        ax.plot(plot_energies, plot_counts)
+        ax.fill_between(low_energies, 0, low_counts, facecolor='green', interpolate=True)
+        ax.fill_between(high_energies, 0, high_counts, facecolor='red', interpolate=True)
+        ax.fill_between(peak_energies, 0, peak_counts, facecolor='blue', interpolate=True)
         ax.set_yscale('log')
-        plt.title("%s Peak" %key)
-    
+        plt.title("%s Peak" % key)
+
     def get_counts_for_energies(self, energies, verbose=True):
         """
         Returns the counts and uncertainties for specific energies.
@@ -232,7 +234,7 @@ class ROI(object):
                     bins = self.get_roi_windows(self.roi_pars[key], 0)
                     speccounts, spec_bin_range = self.get_counts_and_bins(self.spec, bins)
                     backgroundspec = spec_bin_range[1] * (
-                            speccounts[0] / spec_bin_range[0] + speccounts[2] / spec_bin_range[2]) / 2
+                        speccounts[0] / spec_bin_range[0] + speccounts[2] / spec_bin_range[2]) / 2
                     inet_counts = (speccounts[1] - backgroundspec) - inet_countsbg
                     net_counts.append(inet_counts)
                     if verbose:
@@ -252,5 +254,3 @@ class ROI(object):
                 uncertainties.append(s)
 
         return net_counts, uncertainties
-
-
