@@ -27,7 +27,7 @@ class SideBand:
 
     def set_sideband(self, peak_energy, delta_e, window, spec_type=0):
         """
-        Sets the sideband windows for a specific peak.
+        Sets or updates the sideband windows for a specific peak.
 
         Parameters:
         - peak_energy: The energy of the peak (in keV).
@@ -38,14 +38,19 @@ class SideBand:
         assert isinstance(delta_e, (int, float)), "delta_e must be a number."
         assert len(window) == 3 and all(len(w) == 2 for w in window), \
             "Window must be a list of three [start, end] intervals."
-        assert f'{peak_energy}' in self.sideband_pars, \
-            f"Sideband: {peak_energy} energy peak not found in sideband parameters."
 
-        self.sideband_pars[f"{peak_energy}"][1] = delta_e
+        key = f"{round(float(peak_energy), 4)}"  # normaslize for float issues
+
+        # Create default sideband structure if key doesn't exist
+        if key not in self.sideband_pars:
+            self.sideband_pars[key] = [float(key), None, None, None]  # [energy, delta_e, fg_window, bg_window]
+
+        self.sideband_pars[key][1] = delta_e
         if spec_type == 0:
-            self.sideband_pars[f"{peak_energy}"][2] = window
+            self.sideband_pars[key][2] = window
         elif spec_type == 1:
-            self.sideband_pars[f"{peak_energy}"][3] = window
+            self.sideband_pars[key][3] = window
+
 
     def find_peak_energies(self, low=609, high=2614):
         """
@@ -231,7 +236,17 @@ class SideBand:
         - key: Energy peak to plot.
         - spec_type: 0 for foreground, 1 for environmental background.
         """
-        assert f'{key}' in self.sideband_pars, f"Plot Peak Region: {key} energy peak not found in sideband parameters"
+        # normalize the key so it matches whatever was stored in set_sideband
+        key = f"{round(float(key), 4)}"
+        if key not in self.sideband_pars:
+            # optional: try to find the closest key within a tolerance
+            for k in self.sideband_pars:
+                if abs(float(k) - float(key)) < 1e-3:
+                    key = k
+                    break
+            else:
+                raise KeyError(f"Plot Peak Region: {key} keV energy peak not found in sideband parameters")
+
         counts = spectrum.counts_vals
         energies = spectrum.bin_centers_kev
         idx = self.f_near(energies, float(key))
@@ -262,6 +277,7 @@ class SideBand:
         ax.fill_between(peak_energies, 0, peak_counts, facecolor='blue', interpolate=True)
         ax.set_yscale('log')
         plt.title(f"{key} keV Peak")
+
 
     def get_counts_for_energies(self, energies, verbose=True):
         """

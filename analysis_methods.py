@@ -248,15 +248,21 @@ class Efficiency(object):
             return
         self.fill_fit_func()
 
-    def plotter_pretty(self, ylim=None, save=False, title="Efficiency Curve"):
-        """
-        Plots a nice pretty plot of the efficiency and it's uncertainty as well as the fit.
+    import plotly.graph_objects as go
 
-        # Arguments:
-        ylim - sets a y limit on the plot in case the uncertainty makes the plot unreadable \n
-        save - boolean values that establishes if you want to save the plot as a png \n
-        title - sets the title of the plot, defaults to "Efficiency Curve"
+
+    def plotter_pretty(self, ylim=None, save=False, title="Efficiency Curve", logy=True):
         """
+        Plots the detector efficiency calibration curve with uncertainty bands and optional log scaling.
+
+        Arguments:
+            ylim  - optional upper limit for the y-axis
+            save  - if True, saves the plot as a PNG
+            title - title of the plot
+            logy  - whether to use a logarithmic y-axis (default True)
+        """
+
+        # --- base traces ---
         fig = go.Figure([
             go.Scatter(
                 name='Measurements',
@@ -264,23 +270,24 @@ class Efficiency(object):
                 y=self.values,
                 mode='markers',
                 error_y=dict(
-                    type='data',  # value of error bar given in data coordinates
+                    type='data',
                     array=self.unc,
-                    visible=True)
+                    visible=True
+                ),
+                marker=dict(color='black', size=7, opacity=0.7),
             ),
             go.Scatter(
                 name='Fitted Curve',
                 x=self.space,
                 y=self.fit,
                 mode='lines',
-                line=dict(color='rgb(31, 119, 180)'),
+                line=dict(color='rgb(31, 119, 180)', width=3),
             ),
             go.Scatter(
                 name='Upper Bound',
                 x=self.space,
                 y=self.fit_upper,
                 mode='lines',
-                marker=dict(color="#444"),
                 line=dict(width=0),
                 showlegend=False
             ),
@@ -288,38 +295,46 @@ class Efficiency(object):
                 name='Lower Bound',
                 x=self.space,
                 y=self.fit_lower,
-                marker=dict(color="#444"),
                 line=dict(width=0),
                 mode='lines',
-                fillcolor='rgba(68, 68, 68, 0.3)',
+                fillcolor='rgba(31, 119, 180, 0.25)',
                 fill='tonexty',
                 showlegend=False
             )
         ])
+
+        # --- layout styling ---
         fig.update_layout(
             xaxis_title='Energy [keV]',
-            yaxis_title="Efficiency",
+            yaxis_title="Absolute Efficiency",
             title=title,
-            hovermode="x"
+            hovermode="x unified",
+            template="plotly_white",
+            font=dict(family="Arial", color="black", size=14),
+            legend=dict(
+                bgcolor='rgba(255,255,255,0.8)',
+                bordercolor='gray',
+                borderwidth=1
+            ),
         )
-        plot_color = 'plotly_white'
-        text_color = 'black'
-        if ylim:
+
+        # --- apply scaling ---
+        if logy:
+            fig.update_yaxes(type="log")
+            # auto-scale nicely
+            y_min = max(np.nanmin(self.values) * 0.7, 1e-6)
+            y_max = ylim if ylim else np.nanmax(self.values) * 1.5
+            fig.update_yaxes(range=[np.log10(y_min), np.log10(y_max)])
+        elif ylim:
             fig.update_yaxes(range=[-0.002, ylim])
-        fig.update_layout(plot_bgcolor='rgba(0,0,0,0)',
-                          template=plot_color)
-        fig.update_yaxes(showgrid=True,
-                         gridcolor='gray',
-                         linecolor=text_color,
-                         tickcolor=text_color,
-                         )
-        fig.update_xaxes(gridcolor='gray',
-                         linecolor=text_color,
-                         tickcolor=text_color,
-                         )
+
+        fig.update_xaxes(showgrid=True, gridcolor='lightgray', linecolor='gray')
+        fig.update_yaxes(showgrid=True, gridcolor='lightgray', linecolor='gray')
+
         if save:
-            fig.write_image(f"{title.replace(' ','_')}.png")
+            fig.write_image(f"{title.replace(' ','_')}.png", scale=3)
         fig.show()
+
 
     def plotter(self, ylim=None, save=False, title='Efficiency Curve'):
         """
@@ -555,8 +570,321 @@ def calculate_concentration(dataframes, name_in, name_out, flux, irr_start, irr_
         df[name_out] = concentrations
     return dataframes
 
+import re
+import numpy as np
+import pandas as pd
+from datetime import datetime
+from pyteomics.mass import nist_mass
+
+def calculate_concentration_v4(
+    df,
+    name_in="AvgActivity",
+    name_out="Concentration",
+    flux=None,
+    irr_start=None,
+    irr_stop=None,
+    spectra_dict=None,        # spectrum objects with .start_time / .stop_time
+    sample_mass=1.0,          # g
+    fast_flux=None,
+    verbose=True,
+    drop_if_fully_decayed=True,
+    decay_drop_halflives=12   # drop if t_decay > N * t_half (default ~12 hl -> ~1/4096)
+):
+    """
+    Elemental concentration from measured product activity (at counting time).
+
+    Uses:
+      A_meas = N_target * (σ * Φ * (1 - exp(-λ * t_irr))) * exp(-λ * t_decay)
+
+    Solve for N_target, then:
+      mass_element = (N_target * atomic_mass_g) / IA
+      concentration = mass_element / sample_mass
+
+    Notes:
+      - atomic_mass_g from nist_mass is grams-per-atom (i.e., molar_mass / N_A)
+      - IA must be in fractional units (0..1) for the capturing parent isotope
+      - If XSfast is present and XSth is NaN, we use fast_flux (or thermal flux if fast_flux is None)
+    """
+
+    def _to_float(x):
+        if isinstance(x, (int, float, np.floating)):
+            return float(x)
+        if x is None:
+            return np.nan
+        s = str(x).strip()
+        if s == "" or s.lower() == "nan":
+            return np.nan
+        m = re.findall(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?", s)
+        return float(m[0]) if m else np.nan
+
+    BARN_TO_CM2 = 1e-24
+    results = []
+    dropped = []
+
+    # sanity on inputs
+    if flux is None:
+        raise ValueError("Flux must be provided.")
+    if irr_start is None or irr_stop is None:
+        raise ValueError("irr_start and irr_stop are required.")
+    if spectra_dict is None:
+        raise ValueError("spectra_dict is required for spectrum timing.")
+
+    # ensure datetimes
+    if isinstance(irr_start, str):
+        irr_start = datetime.fromisoformat(irr_start)
+    if isinstance(irr_stop, str):
+        irr_stop = datetime.fromisoformat(irr_stop)
+
+    delta_t_irr = (irr_stop - irr_start).total_seconds()
+
+    for idx, row in df.iterrows():
+        try:
+            # spectrum timing
+            spec_name = str(row.get("Spectrum", "")).strip()
+            if not spec_name or spec_name not in spectra_dict:
+                raise ValueError("Missing/invalid Spectrum reference.")
+
+            spec = spectra_dict[spec_name]
+            meas_start = getattr(spec, "start_time", None)
+            meas_stop  = getattr(spec, "stop_time", None)
+            if isinstance(meas_start, str):
+                meas_start = datetime.fromisoformat(meas_start)
+            if isinstance(meas_stop, str):
+                meas_stop = datetime.fromisoformat(meas_stop)
+            if not (meas_start and meas_stop):
+                raise ValueError(f"Spectrum {spec_name} missing start/stop time.")
+
+            t_meas_mid = meas_start + 0.5 * (meas_stop - meas_start)
+            t_decay = (t_meas_mid - irr_stop).total_seconds()
+            if not np.isfinite(t_decay):
+                raise ValueError("Invalid decay time.")
+
+            iso_name    = str(row.get("Isotope", "")).strip()
+            parent_name = str(row.get("ParentIsotope", "")).strip()
+
+            # activity at counting
+            A = row.get(name_in, np.nan)
+            if hasattr(A, "n"):  # uncertainties.UFloat
+                A = float(A.n)
+            elif isinstance(A, (list, tuple, np.ndarray)):
+                A = float(A[0]) if len(A) else np.nan
+            A = _to_float(A)
+            if not np.isfinite(A) or A <= 0:
+                results.append(np.nan)
+                dropped.append({"Isotope": iso_name, "Reason": "invalid activity"})
+                continue
+
+            # half-life and lambda
+            t_half = _to_float(row.get("HalfLife", np.nan))
+            if not np.isfinite(t_half) or t_half <= 0:
+                results.append(np.nan)
+                dropped.append({"Isotope": iso_name, "Reason": f"invalid half-life ({row.get('HalfLife')})"})
+                continue
+            lam = np.log(2.0) / t_half
+
+            # optional: drop if hopelessly decayed relative to delay
+            if drop_if_fully_decayed and t_decay > decay_drop_halflives * t_half:
+                results.append(np.nan)
+                dropped.append({"Isotope": iso_name,
+                                "Reason": f"decayed away (t_decay={t_decay:.1f}s >> t_half={t_half:.1f}s)"})
+                if verbose:
+                    print(f"[{idx}] {iso_name} ({spec_name}) — dropped: decayed away "
+                          f"({t_decay/t_half:.1f} half-lives)")
+                continue
+
+            # cross section / flux selection
+            xs_th = _to_float(row.get("XSth", np.nan))
+            xs_fa = _to_float(row.get("XSfast", np.nan))
+            use_fast = False
+            if np.isfinite(xs_th):
+                xs = xs_th
+                flux_use = flux
+            elif np.isfinite(xs_fa):
+                xs = xs_fa
+                use_fast = True
+                flux_use = fast_flux if fast_flux is not None else flux
+            else:
+                results.append(np.nan)
+                dropped.append({"Isotope": iso_name, "Reason": "missing cross section"})
+                continue
+            xs_cm2 = xs * BARN_TO_CM2
+
+            # isotopic abundance for the capturing parent
+            IA = _to_float(row.get("ParentAbun", np.nan))
+            if np.isfinite(IA) and IA > 1.0:
+                IA /= 100.0
+            if not np.isfinite(IA) or IA <= 0:
+                results.append(np.nan)
+                dropped.append({"Isotope": iso_name,
+                                "Reason": f"invalid ParentAbun ({row.get('ParentAbun')})"})
+                continue
+
+            # atomic mass of capturing parent (grams per atom)
+            base = parent_name if parent_name and parent_name.lower() != "nan" else iso_name
+            m = re.match(r"([A-Za-z]+)\s*-?\s*(\d+)", base)
+            if not m:
+                results.append(np.nan)
+                dropped.append({"Isotope": iso_name, "Reason": f"bad parent parse ({base})"})
+                continue
+            elem, mass = m.groups()
+            try:
+                atomic_mass_u = nist_mass[f"{elem}-{mass}"]  # g/mol
+            except KeyError:
+                atomic_mass_u = nist_mass[elem][int(mass)][0]
+            # grams per atom (i.e., molar mass / N_A)
+            atomic_mass_g = float(atomic_mass_u) * 1.66054e-24
+
+            # activation build-up during irradiation
+            sat = 1.0 - np.exp(-lam * delta_t_irr)
+
+            # decay factor between EOI and counting (this is in the denominator!)
+            decay_factor = np.exp(-lam * t_decay)
+
+            denom = flux_use * xs_cm2 * sat * decay_factor
+            if not np.isfinite(denom) or denom <= 0:
+                results.append(np.nan)
+                dropped.append({"Isotope": iso_name, "Reason": "invalid flux/xs/sat/decay term"})
+                continue
+
+            # solve for number of parent target atoms present during irradiation
+            N_target = A / denom  # atoms of the capturing isotope
+
+            # element mass fraction (NO extra /N_A here!)
+            conc = (N_target * atomic_mass_g) / (IA * sample_mass)
+
+            if verbose:
+                print(f"[{idx}] {iso_name} via {parent_name} ({spec_name})")
+                print(f"  A={A:.3e} Bq  t½={t_half:.3e}s  λ={lam:.3e}")
+                print(f"  XS={xs:.3f} b  Flux={flux_use:.3e} n/cm²/s  ({'fast' if use_fast else 'thermal'})")
+                print(f"  IA={IA:.6g}  ΔT_irr={delta_t_irr:.1f}s  Decay={t_decay:.1f}s")
+                print(f"  sat={sat:.3e}  decay_factor={decay_factor:.3e}")
+                print(f"  N_target={N_target:.3e} atoms")
+                print(f"→ Parent {parent_name or base} concentration = {conc:.3e} (fractional mass)\n")
+
+            results.append(conc)
+
+        except Exception as e:
+            results.append(np.nan)
+            dropped.append({"Isotope": row.get("Isotope", ""), "Reason": str(e)})
+
+    df_out = df.copy()
+    df_out[name_out] = results
+    dropped_df = pd.DataFrame(dropped)
+    return df_out, dropped_df
 
 
+
+def propagate_concentration_uncertainty_v4(
+    df,
+    activity_col='AvgActivity',
+    activity_unc_col='AvgActivityUncertainty',
+    conc_col='Concentration',
+    flux_col='Flux',
+    flux_unc_col='FluxUnc',
+    xs_col='XSth',
+    xs_unc_col='XSth_unc',
+    IA_col='NatAbundance',
+    IA_unc_col='NatAbundance_unc',
+    sample_mass=1.0,
+    sample_mass_unc=0.005,
+    out_col='ConcentrationUnc',
+    ppm_col='ppm',
+    ppm_unc_col='ppm_unc'
+):
+    """
+    Propagate uncertainties for NAA concentration results.
+
+    Includes contributions from:
+        - Activity (counting statistics)
+        - Sample mass
+        - Neutron flux
+        - Cross section
+        - Isotopic abundance (if available)
+    """
+
+    # protect against divide-by-zero or missing columns
+    rel_activity_unc = np.where(
+        (df[activity_col] > 0) & np.isfinite(df[activity_col]),
+        df[activity_unc_col] / df[activity_col],
+        0
+    )
+
+    rel_sample_unc = sample_mass_unc / sample_mass
+
+    rel_flux_unc = (
+        df[flux_unc_col] / df[flux_col]
+        if flux_col in df.columns and flux_unc_col in df.columns
+        else 0
+    )
+
+    rel_xs_unc = (
+        df[xs_unc_col] / df[xs_col]
+        if xs_col in df.columns and xs_unc_col in df.columns
+        else 0
+    )
+
+    rel_IA_unc = (
+        df[IA_unc_col] / df[IA_col]
+        if IA_col in df.columns and IA_unc_col in df.columns
+        else 0
+    )
+
+    # total relative uncertainty
+    rel_total_unc = np.sqrt(
+        rel_activity_unc**2 +
+        rel_sample_unc**2 +
+        rel_flux_unc**2 +
+        rel_xs_unc**2 +
+        rel_IA_unc**2
+    )
+
+    # propagate to concentration
+    df[out_col] = df[conc_col] * rel_total_unc
+
+    # optionally propagate to ppm if present
+    if ppm_col in df.columns:
+        df[ppm_unc_col] = df[ppm_col] * rel_total_unc
+
+    return df
+
+
+
+"""
+
+def propagate_concentration_uncertainty(
+    df,
+    activity_col='AvgActivity',
+    activity_unc_col='AvgActivityUncertainty',
+    conc_col='Concentration',
+    sample_mass=1.0,
+    sample_mass_unc=0.1,
+    out_col='ConcentrationUnc',
+    ppm_col='ppm',
+    ppm_unc_col='ppm-unc'
+):
+    # '''
+    Add propagated concentration and ppm uncertainties to a DataFrame.
+    Assumes columns for activity and its uncertainty exist.
+    # ''' add the quotes back later
+    # Relative uncertainties
+    rel_activity_unc = df[activity_unc_col] / df[activity_col]
+    rel_samplemass_unc = sample_mass_unc / sample_mass
+
+    # Total relative uncertainty on concentration (ignoring decay data & atomic mass error)
+    rel_total_unc = np.sqrt(rel_activity_unc**2 + rel_samplemass_unc**2)
+    df[out_col] = df[conc_col] * rel_total_unc
+
+    # If ppm column exists, propagate its uncertainty
+    if ppm_col in df.columns:
+        rel_ppm_unc = np.sqrt(
+            (df[out_col] / df[conc_col])**2 +
+            (sample_mass_unc / sample_mass)**2
+        )
+        df[ppm_unc_col] = df[ppm_col] * rel_ppm_unc
+
+    return df
+
+"""
 
 
 def apply_ecal(spec, e_cal):

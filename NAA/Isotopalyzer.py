@@ -1,9 +1,12 @@
 ######################################
+######################################
 # naa_isotopalyzer.py
 ######################################
-import sys
-sys.path.append("..")
-sys.path.append(".")
+import sys, os
+# get the directory one level above the notebook
+parent = os.path.abspath(os.path.join(os.getcwd(), os.pardir))
+if parent not in sys.path:
+    sys.path.insert(0, parent)
 import numpy as np
 import pandas as pd
 import time
@@ -17,8 +20,19 @@ from scipy.optimize import lsq_linear
 import plotly.express as px
 import naa_Isotopic_Abundance as nia
 from naa_background import background_isotopes
-import os
 from carsus.io.nuclear import NNDCReader
+from carsus.io.nuclear.nndc import DECAY_DATA_SOURCE_DIR
+from pyteomics.mass import nist_mass
+import warnings
+warnings.filterwarnings(
+    "ignore",
+    message="Failed to clone the repository",
+    category=UserWarning,
+    module="carsus.io.nuclear.nndc"
+)
+
+
+_has_local = os.path.isdir(DECAY_DATA_SOURCE_DIR)
 
 try:
     # remote=True will clone into Downloads if it’s missing
@@ -29,7 +43,7 @@ except Exception as e:
     _decay_df = None
     print("⚠️ carsus not available:", e)
 
-
+print("7/2 Reload confirmed")
 
 logger = logging.getLogger(__name__)
 # Global cache for NNDC queries
@@ -50,7 +64,6 @@ REFERENCE_PEAKS = {
     'Cs-137':      661.7,
     'Na-24':      1368.6,
     'K-40':       1460.8,
-    'Na-24':      2754.0,
 }
 
 def filter_energies_dict(energies_dict, lower_limit, upper_limit):
@@ -195,7 +208,8 @@ def calibrate_peaks(peaks, reference_peaks=REFERENCE_PEAKS, tolerance=10.0):
 def safe_fetch_decay_radiation(e_range, t_range, i_range, *args, **kwargs):
     """
     First try a Carsus in-memory lookup; if that data isn’t present, fall back
-    to the old web-based fetch (with caching & retries)
+    to the old web-based fetch (with caching & retries).  Preserves the 'Metastable'
+    column so we can tag ground vs. metastable states later.
     """
     # --- Carsus path ---
     if _decay_df is not None:
@@ -205,16 +219,17 @@ def safe_fetch_decay_radiation(e_range, t_range, i_range, *args, **kwargs):
         i1      = np.inf if i_range[1] is None else i_range[1]
 
         df = _decay_df.copy()
-
-        # filter on rad energy ("Rad Energy")
+        # filter on rad energy
         df = df[(df["Rad Energy"] >= e0) & (df["Rad Energy"] <= e1)]
-        # filter on half-life ("T1/2 (sec)")
+        # filter on half-life
         df = df[(df["T1/2 (sec)"] >= t0) & (df["T1/2 (sec)"] <= t1)]
-        # filter on intensity ("Rad Intensity")
+        # filter on intensity
         df = df[(df["Rad Intensity"] >= i0) & (df["Rad Intensity"] <= i1)]
-        # keep only gamma lines (case‐insensitive)
+        # keep only gamma lines
         df = df[df["Radiation"].str.lower() == "g"]
-
+        # ensure Metastable column exists (default False)
+        if 'Metastable' not in df.columns:
+            df['Metastable'] = False
         return df
 
     # --- web path (fallback) ---
@@ -229,6 +244,9 @@ def safe_fetch_decay_radiation(e_range, t_range, i_range, *args, **kwargs):
                 t_range=t_range,
                 i_range=i_range
             )
+            # ensure Metastable column is present
+            if 'Metastable' not in df.columns:
+                df['Metastable'] = False
             nndc_cache[key] = df
             return df
         except Exception as e:
@@ -237,8 +255,7 @@ def safe_fetch_decay_radiation(e_range, t_range, i_range, *args, **kwargs):
             time.sleep(wait)
 
     logger.error(f"NNDC web fetch ultimately failed for {e_range}")
-    return pd.DataFrame()
-
+    return pd.DataFrame(columns=["Element","A","Rad Energy","Rad Intensity","T1/2 (sec)","Radiation","Metastable"])  # empty but consistent
 
 
 def map_energies_with_escape_flags_dict(
@@ -248,86 +265,62 @@ def map_energies_with_escape_flags_dict(
 ):
     """
     For each spectrum in matched_dict, flag escape candidates and
-    look up matching gamma lines via Carsus or the NNDC web fetch.
+    look up matching gamma lines; append 'm' to metastable names.
     """
     result_dict = {}
-
     for label, energies in matched_dict.items():
         if energy_range is not None:
             emin, emax = energy_range
             energies = [e for e in energies if emin <= e <= emax]
-
         energies = sorted(energies)
         output_list = []
-
         for E in energies:
-            # skip annihilation
             if np.isclose(E, 511.0, atol=delta_e):
                 continue
-
-            # escape‐peak flags
             is_single_escape = any(
                 np.isclose(G - E, 511.0, atol=delta_e) for G in energies if G > E
             )
             is_double_escape = any(
                 np.isclose(G - E, 1022.0, atol=delta_e) for G in energies if G > E
             )
-
-            # fetch gamma lines
             iso_data = safe_fetch_decay_radiation(
                 e_range=(E - delta_e, E + delta_e),
                 t_range=(hl_cutoff, hl_upper_limit),
                 i_range=(br_cutoff, None),
             )
-
-            # normalize Radiation column to lowercase 'g'
-            if not iso_data.empty and "Radiation" in iso_data.columns:
-                iso_data = iso_data[iso_data["Radiation"].str.lower() == "g"]
-
             if iso_data.empty:
                 output_list.append({
-                    "Energy (keV)"            : E,
-                    "IsSingleEscapeCandidate" : is_single_escape,
-                    "IsDoubleEscapeCandidate" : is_double_escape,
-                    "Isotope"                 : "NoMatchFound",
-                    "Branching Ratio (%)"     : None,
-                    "Half-Life (s)"           : None,
+                    "Energy (keV)": E,
+                    "IsSingleEscapeCandidate": is_single_escape,
+                    "IsDoubleEscapeCandidate": is_double_escape,
+                    "Isotope": "NoMatchFound",
+                    "Branching Ratio (%)": None,
+                    "Half-Life (s)": None,
                 })
-
             else:
                 for _, row in iso_data.iterrows():
-                    try:
-                        iso_name = f"{row['Element']}-{int(row['A'])}"
-
-                        # branching ratio: web vs carsus naming
-                        if "Radiation Intensity (%)" in row:
-                            br = float(row["Radiation Intensity (%)"])
-                        else:
-                            br = float(row["Rad Intensity"])
-
-                        # half-life: web vs carsus naming
-                        if "Parent Half-Life (s)" in row:
-                            hl = float(row["Parent Half-Life (s)"])
-                        elif "T1/2 (s)" in row:
-                            hl = float(row["T1/2 (s)"])
-                        else:
-                            hl = float(row["T1/2 (sec)"])
-
-                        output_list.append({
-                            "Energy (keV)"            : E,
-                            "IsSingleEscapeCandidate" : is_single_escape,
-                            "IsDoubleEscapeCandidate" : is_double_escape,
-                            "Isotope"                 : iso_name,
-                            "Branching Ratio (%)"     : br,
-                            "Half-Life (s)"           : hl,
-                        })
-
-                    except Exception as err:
-                        logger.error(f"[{label}] parse error @ E={E:.1f} keV: {err}")
-
+                    symbol = row["Element"]
+                    A = int(row["A"])
+                    iso_name = f"{symbol}{A}"
+                    # append 'm' for metastable
+                    if row.get("Metastable", False):
+                        iso_name += "m"
+                    # branching ratio
+                    br = float(row.get("Radiation Intensity (%)", row["Rad Intensity"]))
+                    # half-life
+                    hl = float(row.get("Parent Half-Life (s)",
+                        row.get("T1/2 (s)", row.get("T1/2 (sec)"))))
+                    output_list.append({
+                        "Energy (keV)": E,
+                        "IsSingleEscapeCandidate": is_single_escape,
+                        "IsDoubleEscapeCandidate": is_double_escape,
+                        "Isotope": iso_name,
+                        "Branching Ratio (%)": br,
+                        "Half-Life (s)": hl,
+                    })
         result_dict[label] = output_list
-
     return result_dict
+
 
 
 def dict_to_dataframe(result_dict):

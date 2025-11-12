@@ -1,4 +1,5 @@
 import numpy as np
+import re
 
 #U238 decay series.
 Pa234m = {'name':'PA234M',
@@ -73,15 +74,42 @@ K40 = {'name':'K40',
        'energy':[1460.830],
        'br':[0.11]}
 
+#human weapons testing
+Cs137 = {'name':'CS137',
+         'energy':[661.657],
+         'br':[0.851]}
+
 def background_iso(iso_name):
-    background_isotopes = [Pa234m,Th234,Ra226,Pb214,Bi214,
-                           U235,Th231,Pa231,Th227,Ra223,Rn219,Pb211,Bi211,Tl207,
-                           Ac228,Th228,Ra224,Pb212,Bi212,Tl208,
-                           K40]
-    for bg_iso in background_isotopes:
-        if iso_name == bg_iso['name']:
-            return True
-    return False
+    """
+    Return True if the isotope name looks like one of the known background isotopes.
+    Handles any mix of capitalization, dashes, underscores, spaces, or prefix/suffix noise.
+    """
+    if not iso_name:
+        return False
+
+    # Normalize input: keep only letters/numbers, uppercase
+    norm = re.sub(r"[^A-Za-z0-9]", "", str(iso_name)).upper()
+
+    # canonical background isotope names (normalized already)
+    background_names = {
+        "PA234M","TH234","RA226","PB214","BI214",
+        "U235","TH231","PA231","TH227","RA223","RN219",
+        "PB211","BI211","TL207","AC228","TH228","RA224",
+        "PB212","BI212","TL208","K40","CS137"
+    }
+
+    # --- allow reversed forms like "134CS" as well ---
+    for name in list(background_names):
+        # reverse pattern to catch numeric-first inputs
+        m = re.match(r"([A-Z]+)([0-9]+)", name)
+        if m:
+            num_first = m.group(2) + m.group(1)
+            background_names.add(num_first)
+
+    # Final check (normalize everything)
+    return norm in background_names
+
+
 
 def background(energy,deltae=1):
 
@@ -89,7 +117,7 @@ def background(energy,deltae=1):
     background_isotopes = [Pa234m,Th234,Ra226,Pb214,Bi214,
                            U235,Th231,Pa231,Th227,Ra223,Rn219,Pb211,Bi211,Tl207,
                            Ac228,Th228,Ra224,Pb212,Bi212,Tl208,
-                           K40]
+                           K40,Cs137]
 
     identified_isotopes = []
     identified_isotopes_energy = []

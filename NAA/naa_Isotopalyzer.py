@@ -16,6 +16,7 @@ from becquerel.tools.nndc import fetch_decay_radiation
 from scipy.optimize import lsq_linear
 import plotly.express as px
 from naa_Isotopic_Abundance import natural_isotope_dict
+from NAA import naa_np_reactions as npr
 from naa_background import background_iso
 from pyteomics.mass import nist_mass
 from scipy.stats import chi2
@@ -63,294 +64,371 @@ REFERENCE_PEAKS = {
     'Cs-137':      661.7,
     'Na-24':      1368.6,
     'K-40':       1460.8,
-#    'Na-24':      2754.0,
+    'Tl-208':    2614.5,
+    "Na-24":      2754.0,
 }
 
-def filter_energies_dict(energies_dict, lower_limit, upper_limit):
+def combine_filtered_energies(raw_dict, sub_dict, lower_limit, upper_limit, delta_e=1.0):
     """
-    Given a dictionary of spectra energies, return a new dictionary with only
-    energies within [lower_limit, upper_limit].
+    Combine and compare raw and background-subtracted peak dictionaries.
+
+    Behavior:
+    - Treat subtracted peaks as the main, 'real' dataset.
+    - Identify which peaks appear only in raw spectra (likely background).
+    - Keep energy filtering and merge tolerance logic.
+
+    Parameters
+    ----------
+    raw_dict : dict
+        Dictionary of raw detected energies by spectrum name.
+    sub_dict : dict
+        Dictionary of subtracted/sideband detected energies by spectrum name.
+    lower_limit : float
+        Minimum energy (keV) to include.
+    upper_limit : float
+        Maximum energy (keV) to include.
+    delta_e : float, optional
+        Tolerance (keV) for treating two peaks as identical.
+
+    Returns
+    -------
+    dict
+        {
+            spectrum_name: {
+                "sub_peaks": [...],   # filtered sub peaks (main data)
+                "raw_only": [...],    # peaks seen only in raw spectra
+                "all_peaks": [...],   # union of both sets
+            },
+            ...
+        }
     """
-    filtered = {}
-    for label, energies in energies_dict.items():
-        filtered[label] = [e for e in energies if lower_limit <= e <= upper_limit]
-    return filtered
+    result = {}
+    all_specs = set(raw_dict) | set(sub_dict)
 
-def flag_energies_dict(raw_energies_dict, sub_energies_dict, tolerance=0.5):
-    """
-    Compare raw and subtracted energies for each spectrum in the dictionary and return:
-      - flagged_dict: peaks in subtracted data that did not match the raw peaks
-      - matching_dict: peaks that are matched (taken from the raw peaks
+    def merge_close(vals, tol):
+        """Merge values within ±tol by averaging them."""
+        if not vals:
+            return []
+        vals = sorted(vals)
+        merged = [vals[0]]
+        for v in vals[1:]:
+            if abs(v - merged[-1]) <= tol:
+                merged[-1] = round((merged[-1] + v) / 2, 3)
+            else:
+                merged.append(round(v, 3))
+        return merged
 
-    Args:
-        raw_energies_dict (dict): Keys are spectrum labels; values are lists/arrays of raw peak energies.
-        sub_energies_dict (dict): Same structure for background-subtracted energies.
-        tolerance (float): Tolerance (in keV) for matching peaks.
+    for spec in all_specs:
+        raw_peaks = [float(e) for e in raw_dict.get(spec, []) if lower_limit <= e <= upper_limit]
+        sub_peaks = [float(e) for e in sub_dict.get(spec, []) if lower_limit <= e <= upper_limit]
 
-    Returns:
-        flagged_dict (dict): For each spectrum label, list of peaks flagged.
-        matching_dict (dict): For each spectrum label, list of matched peaks.
-    """
-    flagged_dict = {}
-    matching_dict = {}
+        raw_peaks.sort()
+        sub_peaks.sort()
 
-    for label in raw_energies_dict:
-        raw_array = np.array(raw_energies_dict[label])
-        sub_array = np.array(sub_energies_dict.get(label, []))
-        # Use your compare_peaks function from analysis_methods (or a similar logic)
-        matches, raw_only, sub_only = am.compare_peaks(raw_array, sub_array, tolerance)
-        flagged_dict[label] = sub_only
-        matching_dict[label] = [m[1] for m in matches]
+        # identify raw-only peaks
+        raw_only = [round(e, 2) for e in raw_peaks if not any(abs(e - s) <= delta_e for s in sub_peaks)]
 
-    return flagged_dict, matching_dict
+        # merge duplicates within each set
+        sub_peaks = merge_close(sub_peaks, delta_e)
+        raw_only = merge_close(raw_only, delta_e)
+        all_peaks = merge_close(sorted(set(raw_peaks + sub_peaks)), delta_e)
 
+        result[spec] = {
+            "sub_peaks": sub_peaks,
+            "raw_only": raw_only,
+            "all_peaks": all_peaks,
+        }
 
-def get_counts_for_dict(energy_dict, spectra_dict, methods_to_use, env_bg=None, round_counts=False):
-    """
-    For each spectrum (key) in energy_dict, run the appropriate get_counts routine
-    for each method in methods_to_use and return a dictionary mapping each method
-    name to a tuple: (counts_dict, uncertainties_dict).
+    return result
 
-    Parameters:
-      energy_dict (dict): Keys are spectrum labels; values are lists of peak energies.
-      spectra_dict (dict): Keys are spectrum labels; values are Spectrum objects.
-      methods_to_use (list): List of method names to use, e.g. ["PF", "Sideband"].
-      env_bg: Environmental background Spectrum (required for the SideBand method).
-      round_counts (bool): If True, round counts to the nearest integer.
-
-    Returns:
-      results (dict): Dictionary where each key is a method name and each value is a tuple:
-                      (counts_dict, uncertainties_dict) where each of these is a dictionary
-                      mapping spectrum labels to NumPy arrays of counts/uncertainties.
-    """
+#definitely need to take a look at the get counts behavior of pf
+def get_counts_for_dict(
+    combined_energy_dict,
+    spectra_dict,
+    sub_spectra_dict,
+    methods_to_use,
+    env_bg=None,
+    round_counts=False
+):
     results = {}
+
     for method in methods_to_use:
-        counts_dict = {}
-        uncs_dict = {}
-        for label, energies in energy_dict.items():
-            spec = spectra_dict[label]
+        counts_dict, uncs_dict = {}, {}
+
+        for label, energy_sets in combined_energy_dict.items():
+            sub_peaks = energy_sets.get("sub_peaks", [])
+            raw_only  = energy_sets.get("raw_only", [])
+            all_peaks = energy_sets.get("all_peaks", [])
+
+            spec_raw = spectra_dict[label]
+            spec_sub = sub_spectra_dict[label]
+
+            # --- helper for PF integration ---
+            def run_pf(spectrum, energies, bg=None):
+                if not energies:
+                    return np.array([]), np.array([]), np.array([])
+
+                pf_obj = pf.PF(source_energies=energies, spectrum=spectrum, background=bg)
+                counts, uncs = pf_obj.get_counts()
+
+                counts = np.asarray(counts, float)
+                uncs   = np.asarray(uncs, float)
+
+                if round_counts:
+                    counts = np.rint(counts).astype(int)
+
+                # replace invalid or zero uncertainties
+                uncs = np.where((uncs <= 0) | ~np.isfinite(uncs), np.sqrt(np.abs(counts)), uncs)
+
+                mask = counts > 0
+                energies_used = np.array([e for e, m in zip(energies, mask) if m], float)
+                counts = counts[mask]
+                uncs   = uncs[mask]
+
+                return counts, uncs, energies_used
+
+            # --- main method switch ---
             if method.upper() == "PF":
-                peak_fitter = pf.PF(source_energies=energies, spectrum=spec)
-                counts, uncertainties = peak_fitter.get_counts()
-            elif method.lower() == "sideband":
-                sideband_object = SideBand.SideBand(
-                    spec=spec,
-                    env_bg=env_bg,
-                    e_peaks=energies,
-                    sub_type=0  # adjust if needed
-                )
-                counts, uncertainties = sideband_object.get_counts(verbose=True)
-            elif method.lower() == "interpolation":
-                raise NotImplementedError("Interpolation method not implemented yet.")
+                counts_sub, uncs_sub, sub_peaks = run_pf(spec_sub, sub_peaks)
+                counts_raw, uncs_raw, raw_only  = run_pf(spec_raw, raw_only, bg=env_bg)
+
+                if all_peaks:
+                    counts_all, uncs_all, filtered_all = [], [], []
+                    for E in all_peaks:
+                        if any(abs(E - s) <= 1.0 for s in sub_peaks):
+                            c, u, e_used = run_pf(spec_sub, [E])
+                        else:
+                            c, u, e_used = run_pf(spec_raw, [E], bg=env_bg)
+                        if np.any(c > 0):
+                            counts_all.extend(c)
+                            uncs_all.extend(u)
+                            filtered_all.extend(e_used)
+                    counts_all, uncs_all = np.array(counts_all), np.array(uncs_all)
+                    all_peaks = filtered_all
+                else:
+                    counts_all, uncs_all = np.array([]), np.array([])
+
+            elif method.lower() in ("sideband", "interpolation"):
+                warnings.warn(f"{method} integration not yet added.")
+                counts_sub = uncs_sub = np.zeros(len(sub_peaks))
+                counts_raw = uncs_raw = np.zeros(len(raw_only))
+                counts_all = uncs_all = np.zeros(len(all_peaks))
+
             else:
                 raise ValueError(f"Unknown method: {method}")
 
-            # Convert lists to NumPy arrays.
-            counts_arr = np.array(counts, dtype=float)
-            uncs_arr = np.array(uncertainties, dtype=float)
-            if round_counts:
-                counts_arr = np.rint(counts_arr).astype(int)
-            counts_dict[label] = counts_arr
-            uncs_dict[label] = uncs_arr
+            combined_energy_dict[label].update({
+                "sub_peaks": sub_peaks,
+                "raw_only":  raw_only,
+                "all_peaks": all_peaks
+            })
+
+            counts_dict[label] = {
+                "sub_peaks": counts_sub,
+                "raw_only": counts_raw,
+                "all_peaks": counts_all
+            }
+            uncs_dict[label] = {
+                "sub_peaks": uncs_sub,
+                "raw_only": uncs_raw,
+                "all_peaks": uncs_all
+            }
+
         results[method] = (counts_dict, uncs_dict)
+
     return results
 
 
-def find_closest_peak(peaks, target):
-    """Find the peak in `peaks` nearest to `target`."""
-    return min(peaks, key=lambda E: abs(E - target))
-
-def calibrate_peaks(peaks, reference_peaks=REFERENCE_PEAKS, tolerance=10.0):
+def calibrate_peaks(peaks, reference_peaks=REFERENCE_PEAKS, delta_e=None, tolerance=5.0):
     """
-    First attempt a two‑point linear calibration using:
-      - the annihilation peak (511 keV)
-      - + the first available ref in [Na-24, Cs-137, K-40]
-    if both observed peaks lie within `tolerance` keV of their true values.
-    Otherwise fall back to a simple constant offset (using Na-24 or the first ref).
+    Multi-point linear calibration based on all matching reference lines.
 
-    Returns:
-        calibrated (list of float): shifted energies.
-        params (tuple):
-            - linear: (slope, intercept, 'Annihilation', ref_name)
-            - offset: ('offset', offset_keV, ref_name)
+    Uses all peaks whose observed energies lie within ±delta_e (or ±tolerance if delta_e is None)
+    of known reference energies.  Performs a least-squares fit:
+        E_true = m * E_obs + c
+
+    Falls back to a single-point offset if fewer than two reference lines are matched.
+
+    Not necessary if becquerel spec obj is calibrated
+    check with spectra.is_calibrated
+
+    Parameters
+    ----------
+    peaks : list[float]
+        Observed peak energies (keV).
+    reference_peaks : dict
+        Known reference gamma energies, e.g. REFERENCE_PEAKS.
+    delta_e : float, optional
+        Matching tolerance (global energy window, keV).
+        If None, falls back to `tolerance`.
+    tolerance : float, optional
+        Legacy fallback tolerance in keV.
+
+    Returns
+    -------
+    calibrated : list[float]
+        Calibrated energies.
+    params : tuple
+        ('linear', slope, intercept, n_points)  or  ('offset', offset_keV, ref_name)
     """
-    # 1) build observed→true matches
-    matches = {
-        name: (find_closest_peak(peaks, true_E), true_E)
-        for name, true_E in reference_peaks.items()
-    }
 
-    # 2) try linear with annihilation + secondary ref
-    obs_a, true_a = matches['Annihilation']
-    if abs(obs_a - true_a) <= tolerance:
-        for sec in ('Na-24', 'Cs-137', 'K-40'):
-            if sec in matches:
-                obs_s, true_s = matches[sec]
-                if abs(obs_s - true_s) <= tolerance:
-                    # compute slope & intercept
-                    m = (true_s - true_a) / (obs_s - obs_a)
-                    c = true_a - m * obs_a
-                    calibrated = [m * E + c for E in peaks]
-                    return calibrated, (m, c, 'Annihilation', sec)
+    if delta_e is None:
+        delta_e = tolerance
 
-    # 3) fallback → simple offset
-    if 'Na-24' in matches:
-        obs, true = matches['Na-24']
-        ref_used = 'Na-24'
+    # --- gather observed <-> true pairs within delta_e ---
+    matches = []
+    for ref_name, E_true in reference_peaks.items():
+        # find observed line closest to the reference energy
+        E_obs = min(peaks, key=lambda E: abs(E - E_true))
+        if abs(E_obs - E_true) <= delta_e:
+            matches.append((E_obs, E_true, ref_name))
+
+    if len(matches) >= 2:
+        # build arrays and perform least-squares fit
+        E_obs_arr = np.array([m[0] for m in matches])
+        E_true_arr = np.array([m[1] for m in matches])
+        A = np.vstack([E_obs_arr, np.ones_like(E_obs_arr)]).T
+        m, c = np.linalg.lstsq(A, E_true_arr, rcond=None)[0]
+
+        calibrated = [m * E + c for E in peaks]
+        ref_names = [m[2] for m in matches]
+        print(f"[Calibration] Using {len(matches)} refs → {ref_names} | slope={m:.6f}, intercept={c:.3f}")
+        return calibrated, ('linear', m, c, len(matches))
+
+    # --- fallback to offset using closest single reference ---
+    if matches:
+        E_obs, E_true, ref_name = min(matches, key=lambda m: abs(m[0] - m[1]))
     else:
-        ref_used, (obs, true) = next(matches.items())
-    offset = true - obs
+        # if no match at all, just use the closest reference in table
+        ref_name, E_true = next(iter(reference_peaks.items()))
+        E_obs = min(peaks, key=lambda E: abs(E - E_true))
+
+    offset = E_true - E_obs
     calibrated = [E + offset for E in peaks]
-    return calibrated, ('offset', offset, ref_used)
+    print(f"[Calibration] Using offset {offset:+.3f} keV based on {ref_name}")
+    return calibrated, ('offset', offset, ref_name)
 
-
-def safe_fetch_decay_radiation(e_range, t_range, i_range, *args, **kwargs):
-    if _decay_df is not None:
-        e0, e1 = e_range
-        t0, t1 = t_range
-        i0      = i_range[0]
-        i1      = np.inf if i_range[1] is None else i_range[1]
-
-        df = _decay_df.copy()
-        # first, filter on energy & intensity & gamma‐only:
-        df = df[(df["Rad Energy"] >= e0) & (df["Rad Energy"] <= e1)]
-        df = df[(df["Rad Intensity"] >= i0) & (df["Rad Intensity"] <= i1)]
-        df = df[df["Radiation"].str.lower() == "g"]
-
-        # now split metastables from ground‐state entries:
-        #   Metastable column is True/False in Carsus
-        df_meta    = df[df["Metastable"] == True]
-        df_ground  = df[df["Metastable"] == False]
-
-        # *only* apply the T1/2 cut to the ground‐state rows
-        df_ground  = df_ground[
-            (df_ground["T1/2 (sec)"] >= t0) &
-            (df_ground["T1/2 (sec)"] <= t1)
-        ]
-
-        # recombine — all metastables + only those ground states in your half-life window
-        result = pd.concat([df_meta, df_ground], ignore_index=True)
-        return result
-
-
-    # --- web path (fallback) ---
-    key = (tuple(e_range), t_range, i_range)
-    if key in nndc_cache:
-        return nndc_cache[key]
-
-    for attempt in range(1, 4):
-        try:
-            df = fetch_decay_radiation(
-                e_range=e_range,
-                t_range=t_range,
-                i_range=i_range
-            )
-            # ensure Metastable column is present
-            if 'Metastable' not in df.columns:
-                df['Metastable'] = False
-            nndc_cache[key] = df
-            return df
-        except Exception as e:
-            wait = 2 * attempt
-            logger.warning(f"NNDC web fetch failed (#{attempt}): {e}; sleeping {wait}s")
-            time.sleep(wait)
-
-    logger.error(f"NNDC web fetch ultimately failed for {e_range}")
-    return pd.DataFrame(columns=["Element","A","Rad Energy","Rad Intensity","T1/2 (sec)","Radiation","Metastable"])  # empty but consistent
-
-
-def map_energies_with_escape_flags_dict(
-    matched_dict, delta_e,
-    hl_cutoff, hl_upper_limit,
-    br_cutoff, energy_range=None
-):
+def make_escape_dict(
+    isotopes_df: pd.DataFrame,
+    energy_col: str = "Energy (keV)",
+    single_flag: str = "IsSingleEscapeCandidate",
+    double_flag: str = "IsDoubleEscapeCandidate",
+    escape_type_col: str = "EscapeType",
+    spectrum_col: str = "Spectrum",
+    domain_col: str = "PeakDomain"
+) -> dict:
     """
-    For each spectrum in matched_dict, flag escape candidates and
-    look up matching gamma lines; append 'm' to metastable names.
+    Build a nested escape lookup dict grouped by Spectrum:
+        {
+            SpectrumName: {
+                energy_keV: {
+                    "EscapeType": "single" | "double",
+                    "PeakDomain": set(["sub","raw",...])
+                },
+                ...
+            }
+        }
+
+    Merges across PeakDomain (sub/raw), so escape peaks found in either
+    domain are included together for that spectrum.
     """
-    result_dict = {}
-    for label, energies in matched_dict.items():
-        # 1) apply energy window if requested
-        if energy_range is not None:
-            emin, emax = energy_range
-            energies = [e for e in energies if emin <= e <= emax]
-        energies = sorted(energies)
 
-        output_list = []
-        for E in energies:
-            # skip annihilation
-            if np.isclose(E, 511.0, atol=delta_e):
-                continue
+    if spectrum_col not in isotopes_df.columns:
+        raise KeyError(f"'{spectrum_col}' column not found in dataframe.")
+    if energy_col not in isotopes_df.columns:
+        raise KeyError(f"'{energy_col}' column not found in dataframe.")
 
-            # escape flags
-            is_single_escape = any(
-                np.isclose(G - E, 511.0, atol=delta_e) for G in energies if G > E
-            )
-            is_double_escape = any(
-                np.isclose(G - E, 1022.0, atol=delta_e) for G in energies if G > E
-            )
+    escape_dict = {}
 
-            # fetch decay data around this peak
-            iso_data = safe_fetch_decay_radiation(
-                e_range=(E - delta_e, E + delta_e),
-                t_range=(hl_cutoff, hl_upper_limit),
-                i_range=(br_cutoff, None),
-            )
+    for spec_name, spec_df in isotopes_df.groupby(spectrum_col):
+        # gather all single/double escape rows across all domains
+        mask = spec_df[single_flag] | spec_df[double_flag]
+        esc_df = spec_df.loc[mask].copy()
+        if esc_df.empty:
+            escape_dict[spec_name] = {}
+            continue
 
-            if iso_data.empty:
-                # no match
-                output_list.append({
-                    "Energy (keV)": E,
-                    "IsSingleEscapeCandidate": is_single_escape,
-                    "IsDoubleEscapeCandidate": is_double_escape,
-                    "Isotope": "NoMatchFound",
-                    "Metastable": False,
-                    "Branching Ratio (%)": None,
-                    "Half-Life (s)": None,
-                })
-            else:
-                # one or more matches
-                for _, row in iso_data.iterrows():
-                    symbol = row["Element"]
-                    A      = int(row["A"])
-                    # detect metastable flag (Carsus will have a column "Metastable", NNDC fallback will default to False)
-                    metastable = bool(row.get("Metastable", False))
+        esc_df[escape_type_col] = np.where(esc_df[single_flag], "single", "double")
 
-                    # build isotope name
-                    iso_name = f"{symbol}{A}"
-                    if metastable:
-                        iso_name += "m"
+        # merge duplicates of the same energy across domains
+        merged = (
+            esc_df.groupby(energy_col)
+            .agg({
+                escape_type_col: "first",
+                domain_col: lambda d: sorted(set(d.dropna()))
+            })
+            .reset_index()
+        )
 
-                    # pick branching ratio
-                    br = row.get("Radiation Intensity (%)",
-                                 row.get("Rad Intensity", np.nan))
-                    if isinstance(br, str):
-                        br = float(br)
-                    # pick half-life
-                    hl = row.get("T1/2 (s)",
-                                 row.get("T1/2 (sec)",
-                                         row.get("Parent Half-Life (s)", np.nan)))
-                    if isinstance(hl, str):
-                        hl = float(hl)
+        # build map
+        spec_escape_map = {}
+        for _, row in merged.iterrows():
+            e = float(row[energy_col])
+            etype = row[escape_type_col]
+            domains = row[domain_col]
+            spec_escape_map[e] = {"EscapeType": etype, "PeakDomain": domains}
 
-                    output_list.append({
-                        "Energy (keV)": E,
-                        "IsSingleEscapeCandidate": is_single_escape,
-                        "IsDoubleEscapeCandidate": is_double_escape,
-                        "Isotope": iso_name,
-                        "Metastable": metastable,
-                        "Branching Ratio (%)": br,
-                        "Half-Life (s)": hl,
-                    })
+        escape_dict[spec_name] = spec_escape_map
 
-        result_dict[label] = output_list
+    return escape_dict
 
-    return result_dict
+
+
+def annotate_counts(isotopes_df, combined_counts, energy_sets_dict, method="PF"):
+    """
+    Annotate counts/uncertainties onto isotope rows.
+    Supports nested combined_counts structures with domains ('sub_peaks', 'raw_only', 'all_peaks').
+    """
+    counts_dict, uncs_dict = combined_counts[method]
+
+    def _nearest_index(spec, E, domain="all_peaks"):
+        sets = energy_sets_dict[spec]
+        # fallback to domain or default all_peaks
+        if isinstance(sets, dict):
+            arr = np.array(sets.get(domain, sets.get("all_peaks", [])))
+        else:
+            arr = np.array(sets)
+        if arr.size == 0:
+            return None
+        return int(np.argmin(np.abs(arr - E)))
+
+    def _get(row, which):
+        spec = row.Spectrum
+        domain = row.get("PeakDomain", "all_peaks")
+        # if annotated (like 'Unknown Sample [sub]')
+        if spec.endswith("]") and "[" in spec:
+            spec = spec.split(" [")[0]
+
+        if spec not in counts_dict:
+            return np.nan
+
+        c_entry = counts_dict[spec]
+        u_entry = uncs_dict[spec]
+
+        # domain-aware
+        if isinstance(c_entry, dict):
+            c_vec = c_entry.get(domain, c_entry.get("all_peaks", []))
+            u_vec = u_entry.get(domain, u_entry.get("all_peaks", []))
+        else:
+            c_vec = c_entry
+            u_vec = u_entry
+
+        idx = _nearest_index(spec, row["Energy (keV)"], domain)
+        if idx is None or idx >= len(c_vec):
+            return np.nan
+        return u_vec[idx] if which == "unc" else c_vec[idx]
+
+    out = isotopes_df.copy()
+    out["Counts"] = out.apply(lambda r: _get(r, "cnt"), axis=1)
+    out["Uncertainty"] = out.apply(lambda r: _get(r, "unc"), axis=1)
+    out = out[np.isfinite(out["Uncertainty"])]
+    return out
 
 def dict_to_dataframe(result_dict):
     """
     Given a dictionary mapping spectrum labels to lists of dictionaries (each representing a processed peak),
     flatten the structure into a single DataFrame with a column for the spectrum label.
+    Helper function.
     """
     rows = []
     for label, entries in result_dict.items():
@@ -359,185 +437,269 @@ def dict_to_dataframe(result_dict):
             rows.append(entry)
     return pd.DataFrame(rows)
 
-def annotate_counts(isotopes_df, combined_counts, calibrated_dict, method='PF'):
+def map_energies_with_escape_flags_dict(
+    matched_dict: dict,              # {spec: [energies]} OR {spec: {"sub_peaks":[...], "raw_only":[...], "all_peaks":[...]}}
+    delta_e: float,
+    hl_cutoff: float,
+    hl_upper_limit: float,
+    br_cutoff: float,
+    decay_df: pd.DataFrame = None,
+    energy_range: tuple | None = None   # (emin, emax)
+):
     """
-    Add measured counts and uncertainties to the isotope‐candidate DataFrame.
+    Provenance-aware version:
+      - accepts either a flat list per spectrum *or* the nested dict from combine_filtered_energies.
+      - tags each row with PeakDomain = 'sub' or 'raw'.
+      - for 'all_peaks', assigns domain per-energy (if energy is within delta_e of any sub_peak → 'sub' else 'raw').
 
-    Parameters
-    ----------
-    isotopes_df : pandas.DataFrame
-        Must have columns 'Spectrum' and 'Energy (keV)'.
-    combined_counts : dict
-        As returned by get_counts_for_dict(), e.g.
-        { 'PF': (counts_dict, uncs_dict), ... }
-    calibrated_dict : dict
-        spectrum -> list of calibrated peak energies (floats).
-    method : str, optional
-        Which method to pull counts from (default 'PF').
+    Returns: {spectrum_label: [ row_dict, ... ]} ready for DataFrame conversion.
+    """
+    # ---- decay table prep
+    if decay_df is not None:
+        decay_df_local = decay_df
+    else:
+        emin, emax = energy_range if energy_range else (0, 3000)
+        decay_df_local = safe_fetch_decay_radiation(
+            e_range=(emin, emax),
+            t_range=(hl_cutoff, hl_upper_limit),
+            i_range=(br_cutoff, None),
+            tol_e=delta_e,
+            tol511=2.0
+        )
 
-    Returns
-    -------
-    pandas.DataFrame
-        A new DataFrame with added 'Counts' and 'Uncertainty' columns.
+    if decay_df_local is None or decay_df_local.empty:
+        return {label: [] for label in matched_dict}
+
+    def _domainize(energy_sets):
+        """Return iterable of (E, domain) pairs."""
+        if isinstance(energy_sets, dict):
+            sub_peaks = energy_sets.get("sub_peaks", [])
+            all_peaks = energy_sets.get("all_peaks", [])
+            subs = list(sub_peaks)
+            return [(E, "sub" if any(abs(E - s) <= delta_e for s in subs) else "raw") for E in all_peaks]
+        else:
+            return [(E, "sub") for E in energy_sets]
+
+    # ---- main loop
+    result = {}
+    for label, energy_sets in matched_dict.items():
+        energies_with_dom = _domainize(energy_sets)
+
+        # filter energy range
+        if energy_range:
+            emin, emax = energy_range
+            energies_with_dom = [(E, d) for (E, d) in energies_with_dom if emin <= E <= emax]
+
+        rows = []
+        for E, domain in sorted(energies_with_dom, key=lambda t: t[0]):
+            if np.isclose(E, 511.0, atol=delta_e):
+                continue
+
+            # escape flags
+            same_dom_Es = [e for (e, d) in energies_with_dom if d == domain]
+            is_se = any((G > 1022.0) and np.isclose(G - E,  511.0, atol=delta_e) for G in same_dom_Es if G > E)
+            is_de = any((G > 1022.0) and np.isclose(G - E, 1022.0, atol=delta_e) for G in same_dom_Es if G > E)
+
+            # find isotope matches
+            iso_data = decay_df_local[decay_df_local["Rad Energy"].between(E - delta_e, E + delta_e)]
+            if iso_data.empty:
+                rows.append({
+                    "Spectrum": label,
+                    "Energy (keV)": E,
+                    "PeakDomain": domain,
+                    "IsSingleEscapeCandidate": is_se,
+                    "IsDoubleEscapeCandidate": is_de,
+                    "Isotope": "NoMatchFound",
+                    "Metastable": False,
+                    "Branching Ratio (%)": None,
+                    "Half-Life (s)": None,
+                })
+                continue
+
+            for _, r in iso_data.iterrows():
+                symbol = r.get("Element")
+                A      = int(r.get("A")) if pd.notna(r.get("A")) else None
+                meta   = bool(r.get("Metastable", False))
+                iso_nm = f"{symbol}{A}{'m' if meta else ''}" if (symbol is not None and A is not None) else None
+
+                try: br = float(r.get("Rad Intensity", np.nan))
+                except: br = np.nan
+                try: hl = float(r.get("T1/2 (sec)", np.nan))
+                except: hl = np.nan
+
+                rows.append({
+                    "Spectrum": label,
+                    "Energy (keV)": E,
+                    "PeakDomain": domain,
+                    "IsSingleEscapeCandidate": is_se,
+                    "IsDoubleEscapeCandidate": is_de,
+                    "Isotope": iso_nm or "NoMatchFound",
+                    "Metastable": meta,
+                    "Branching Ratio (%)": br,
+                    "Half-Life (s)": hl,
+                })
+
+        result[label] = rows
+    return result
+
+
+def safe_fetch_decay_radiation(
+    e_range,                 # (e0, e1) in keV
+    t_range,                 # (t0, t1) in sec
+    i_range,                 # (i0, i1) in %; use None for open upper bound
+    *,
+    tol_e: float = 0.8,      # default to notebook DELTA_E
+    tol511: float = 2.0,     # ignore ~511 keV annihilation
+    use_fallback: bool = True
+):
+    """
+    Pulls decay lines from Carsus (_decay_df) and keeps only *discrete photon* transitions:
+      - 'g'  → discrete gamma transitions
+    Filters by energy, intensity, and half-life, removing:
+      - 'bm' and 'bm av' (beta minus continuum / average energies)
+      - 511 keV annihilation photons
+    Deduplicates within (Element, A) for lines closer than tol_e in energy.
+    Returns a tidy DataFrame with minimal columns for matching expected lines.
     """
 
-    counts_dict, uncs_dict = combined_counts[method]
+    # --- obtain base decay table ------------------------------------------
+    have_local = (
+        "_decay_df" in globals()
+        and isinstance(_decay_df, pd.DataFrame)
+        and not _decay_df.empty
+    )
+    df = None
+    if have_local:
+        df = _decay_df.copy()
+    elif use_fallback:
+        try:
+            df = fetch_decay_radiation(e_range=e_range, t_range=t_range, i_range=i_range)
+            if "Metastable" not in df.columns:
+                df["Metastable"] = False
+        except Exception:
+            df = None
 
-    def find_peak_index(spec, E):
-        arr = np.array(calibrated_dict[spec])
-        return int(np.argmin(np.abs(arr - E)))
+    # --- guard clause -----------------------------------------------------
+    if df is None or df.empty:
+        return pd.DataFrame(columns=[
+            "Element", "A", "Rad Energy", "Rad Intensity",
+            "T1/2 (sec)", "Metastable"
+        ])
 
-    # Copy so we don’t modify in place
-    df = isotopes_df.copy()
+    # --- numeric filters --------------------------------------------------
+    e0, e1 = e_range
+    t0, t1 = t_range
+    i0 = i_range[0]
+    i1 = np.inf if i_range[1] is None else i_range[1]
 
-    # Lookup functions
-    def _get_count(row):
-        i = find_peak_index(row.Spectrum, row['Energy (keV)'])
-        return counts_dict[row.Spectrum][i]
+    df = df[(df["Rad Energy"] >= e0) & (df["Rad Energy"] <= e1)]
+    df = df[(df["Rad Intensity"] >= i0) & (df["Rad Intensity"] <= i1)]
 
-    def _get_unc(row):
-        i = find_peak_index(row.Spectrum, row['Energy (keV)'])
-        return uncs_dict[row.Spectrum][i]
+    # --- radiation filtering: keep only *true discrete gammas* ------------
+    rad = df["Radiation"].str.lower().fillna("")
+    # Exclude bm / bm av / e / x etc., keep only 'g'
+    df = df[rad.eq("g")]
 
-    # Annotate
-    df['Counts']      = df.apply(_get_count, axis=1)
-    df['Uncertainty'] = df.apply(_get_unc,   axis=1)
+    # --- split meta / ground; apply half-life window to ground only -------
+    df_meta   = df[df["Metastable"] == True]
+    df_ground = df[df["Metastable"] == False]
+    df_ground = df_ground[
+        (df_ground["T1/2 (sec)"] >= t0) & (df_ground["T1/2 (sec)"] <= t1)
+    ]
+    df_out = pd.concat([df_meta, df_ground], ignore_index=True)
 
-    # drop any rows with negative uncertainty
-    df = df[df['Uncertainty'] >= 0]
+    # --- remove annihilation photons -------------------------------------
+    df_out = df_out[(df_out["Rad Energy"] - 511).abs() > tol511]
 
-    return df
+    # --- sort and deduplicate --------------------------------------------
+    df_out = df_out.sort_values(["Element", "A", "Rad Energy"]).reset_index(drop=True)
+    deduped_rows = []
+    for (elem, mass), g in df_out.groupby(["Element", "A"], sort=False):
+        g = g.sort_values("Rad Energy")
+        keep_idx, last_e = [], None
+        for idx, e in zip(g.index, g["Rad Energy"].values):
+            if last_e is None or abs(e - last_e) > tol_e:
+                keep_idx.append(idx)
+                last_e = e
+        deduped_rows.append(df_out.loc[keep_idx])
+    df_out = pd.concat(deduped_rows, ignore_index=True)
 
+    # --- enforce consistent schema ---------------------------------------
+    cols = ["Element", "A", "Rad Energy", "Rad Intensity", "T1/2 (sec)", "Metastable"]
+    for c in cols:
+        if c not in df_out.columns:
+            df_out[c] = np.nan if c != "Metastable" else False
 
-def fetch_expected_lines(iso, hl, br_cutoff, energy_range, half_life_tol):
+    return df_out[cols]
+
+def fetch_expected_lines(iso, hl, br_cutoff, energy_range, half_life_tol, delta_e):
     """
-    Return (energies, intensities) for iso (e.g. "Cs137" or "Cs137m"), matching
-    on half-life and br_cutoff, first via Carsus (_decay_df), then falling back
-    to NNDC via safe_fetch_decay_radiation.
+    Return (energies, intensities) for a single isotope.
+    Uses Carsus data via safe_fetch_decay_radiation().
+    Only discrete γ and βγ lines are considered.
     """
-    low, high = energy_range
-    tol511 = 2.0
+    key = (iso, round(hl or 0, 2), br_cutoff, energy_range, half_life_tol, delta_e)
+    if key in nndc_cache:
+        return nndc_cache[key]
 
-    ener, inten = [], []
-
-    # parse element, mass number, metastable flag
     m = re.match(r"^([A-Za-z]+)-?(\d+)(m?)$", iso)
     if not m:
-        # if it doesn't match, bail out
         return [], []
     Z, A_str, m_flag = m.groups()
     A = int(A_str)
     want_isomer = (m_flag == "m")
 
-    # 1) Carsus path (if available)
-    if "_decay_df" in globals() and _decay_df is not None:
-        key = f"{Z}{A}"
-        try:
-            df_iso = _decay_df.loc[key]
-            if isinstance(df_iso, pd.Series):
-                df_iso = df_iso.to_frame().T
+    e_low, e_high = energy_range if energy_range else (0, 1e5)
+    t_low, t_high = (0, 1e12)
+    if hl:
+        t_low, t_high = hl * (1 - half_life_tol), hl * (1 + half_life_tol)
 
-            # choose only ground or only metastable rows
-            df_iso = df_iso[df_iso["Metastable"] == want_isomer]
+    df = safe_fetch_decay_radiation(
+        e_range=(e_low, e_high),
+        t_range=(t_low, t_high),
+        i_range=(br_cutoff, None),
+        tol_e=delta_e,         # match to your notebook DELTA_E
+        tol511=2.0
+    )
 
-            # filter by half-life if given
-            if hl is not None:
-                df_iso = df_iso[
-                    ((df_iso["T1/2 (sec)"] - hl).abs() / hl) <= half_life_tol
-                ]
+    df = df[(df["Element"] == Z) & (df["A"] == A)]
+    df = df[df["Metastable"] == want_isomer]
 
-            # select only gamma rays above the br_cutoff
-            df_iso = df_iso[df_iso["Radiation"].str.lower() == "g"]
-            df_iso = df_iso[df_iso["Rad Intensity"] >= br_cutoff]
+    energies = df["Rad Energy"].tolist()
+    intensities = df["Rad Intensity"].tolist()
 
-            # apply energy window & skip annihilation
-            if low is not None and high is not None:
-                mask = df_iso["Rad Energy"].between(low, high)
-                mask &= (df_iso["Rad Energy"] - 511).abs() > tol511
-                df_iso = df_iso[mask]
+    # --- store in cache ---
+    nndc_cache[key] = (energies, intensities)
 
-            ener  = df_iso["Rad Energy"].tolist()
-            inten = df_iso["Rad Intensity"].tolist()
-        except KeyError:
-            pass
-
-    # 2) NNDC fallback if nothing from Carsus
-    if not ener:
-        emin, emax = (low or 0), (high or 1e5)
-        try:
-            all_df = safe_fetch_decay_radiation(
-                e_range=(emin, emax),
-                t_range=(0, 1e12),
-                i_range=(0, None)
-            )
-        except Exception:
-            all_df = pd.DataFrame()
-
-        if not all_df.empty:
-            # pick only this element & A & gamma radiation
-            df_n = all_df.query(
-                "Element == @Z and A == @A and Radiation == 'G'"
-            ).copy()
-
-            # filter by half-life if given
-            if hl is not None:
-                hl_col = next(
-                    (c for c in df_n.columns if re.search(r"(T1/2|Half[- ]Life)", c)),
-                    None
-                )
-                if hl_col:
-                    df_n = df_n[
-                        df_n[hl_col].notnull() &
-                        ((df_n[hl_col] - hl).abs() / hl <= half_life_tol)
-                    ]
-
-            # now filter on the isomeric state
-            # NNDC puts a column "m" = '' or 'm', and "M" = 0,1,2...
-            if want_isomer:
-                df_n = df_n[df_n["m"] == "m"]
-            else:
-                df_n = df_n[df_n["M"] == 0]
-
-            # find the intensity & energy column names dynamically
-            br_col = next((c for c in df_n.columns if "Intensity" in c), None)
-            en_col = next((c for c in df_n.columns if "Energy"   in c), None)
-
-            if br_col and en_col:
-                df_n = df_n[df_n[br_col] >= br_cutoff]
-                df_n = df_n[df_n[en_col].between(emin, emax)]
-                df_n = df_n[(df_n[en_col] - 511).abs() > tol511]
-
-                ener  = df_n[en_col].tolist()
-                inten = df_n[br_col].tolist()
-
-    return ener, inten
-
+    # ---  return ---
+    return energies, intensities
 
 def group_isotopes_and_attach_expected_lines(
-    isotopes_df, br_cutoff, group_only_known=True,
-    energy_range=None, half_life_tol=0.1
+    isotopes_df, br_cutoff,
+    group_only_known=True,
+    energy_range=None,
+    half_life_tol=0.1,
+    delta_e=0.8
 ):
     """
-    1) (optional) drop NoMatchFound rows
-    2) cluster by similar half-life within each Spectrum/Isotope
-    3) aggregate detected energies, counts, etc.
-    4) call fetch_expected_lines() for each cluster
-    5) return DataFrame with ExpectedEnergies & ExpectedBranchingRatios attached
+    Group isotopes by half-life and attach expected gamma lines.
+    Keeps PeakDomain ('sub'/'raw') separate and removes 511 keV annihilation lines
+    from both detected and expected energy lists.
     """
     df = (
         isotopes_df.query("Isotope != 'NoMatchFound'")
-        if group_only_known
-        else isotopes_df.copy()
+        if group_only_known else isotopes_df.copy()
     )
     if df.empty:
         return pd.DataFrame(columns=[
-            "Spectrum","Isotope","DetectedEnergies","Counts","Uncertainties",
-            "BranchingRatios","HalfLife","ExpectedEnergies","ExpectedBranchingRatios"
+            "Spectrum","Isotope","PeakDomain",
+            "DetectedEnergies","Counts","Uncertainties",
+            "BranchingRatios","HalfLife",
+            "ExpectedEnergies","ExpectedBranchingRatios"
         ])
 
     def cluster_by_hl(subdf):
-        valid   = subdf.dropna(subset=["Half-Life (s)"]) \
-                       .sort_values("Half-Life (s)")
+        valid = subdf.dropna(subset=["Half-Life (s)"]).sort_values("Half-Life (s)")
         missing = subdf[subdf["Half-Life (s)"].isna()]
         clusters, buf = [], []
         if not valid.empty:
@@ -545,7 +707,7 @@ def group_isotopes_and_attach_expected_lines(
             buf = [valid.iloc[0]]
             for _, r in valid.iloc[1:].iterrows():
                 hl = r["Half-Life (s)"]
-                if abs(hl - ref)/ref <= half_life_tol:
+                if abs(hl - ref) / ref <= half_life_tol:
                     buf.append(r)
                 else:
                     clusters.append(pd.DataFrame(buf))
@@ -556,420 +718,472 @@ def group_isotopes_and_attach_expected_lines(
         return clusters
 
     agg_rows = []
-    for (spec, iso), grp in df.groupby(["Spectrum","Isotope"], sort=False):
+    for (spec, iso, dom), grp in df.groupby(["Spectrum","Isotope","PeakDomain"], sort=False):
         for cl in cluster_by_hl(grp):
-            # pull out the raw lists
-            E_list   = cl["Energy (keV)"].tolist()
-            C_list   = cl["Counts"].tolist()
-            U_list   = cl["Uncertainty"].tolist()
-            BR_list  = cl["Branching Ratio (%)"].tolist()
+            # --- drop 511 keV annihilation line ---
+            cl = cl[~np.isclose(cl["Energy (keV)"], 511.0, atol=delta_e)]
+            if cl.empty:
+                continue
 
-            # dedupe by energy, keeping first occurrence of each
+            E_list = cl["Energy (keV)"].tolist()
+            C_list = cl["Counts"].tolist()
+            U_list = cl["Uncertainty"].tolist()
+            BR_list = cl["Branching Ratio (%)"].tolist()
+
             seen = {}
             for E, C, U, BR in zip(E_list, C_list, U_list, BR_list):
                 if E not in seen:
                     seen[E] = (C, U, BR)
-
-            # unpack back into parallel lists (in insertion order)
-            det_E       = list(seen.keys())
-            det_counts  = [v[0] for v in seen.values()]
-            det_unc     = [v[1] for v in seen.values()]
-            det_brs     = [v[2] for v in seen.values()]
+            det_E = list(seen.keys())
+            det_counts = [v[0] for v in seen.values()]
+            det_unc = [v[1] for v in seen.values()]
+            det_brs = [v[2] for v in seen.values()]
 
             agg_rows.append({
-                "Spectrum":         spec,
-                "Isotope":          iso,
+                "Spectrum": spec,
+                "Isotope": iso,
+                "PeakDomain": dom,
                 "DetectedEnergies": det_E,
-                "Counts":           det_counts,
-                "Uncertainties":    det_unc,
-                "BranchingRatios":  det_brs,
+                "Counts": det_counts,
+                "Uncertainties": det_unc,
+                "BranchingRatios": det_brs,
                 "HalfLife": (
                     cl["Half-Life (s)"].dropna().iloc[0]
                     if cl["Half-Life (s)"].dropna().any()
                     else None
                 )
             })
+
     df_agg = pd.DataFrame(agg_rows)
 
-    # attach expected lines
-    final_rows = []
+    # --- attach expected γ lines ---
+    rows = []
     for _, row in df_agg.iterrows():
         es, br = fetch_expected_lines(
-            iso            = row["Isotope"],
-            hl             = row["HalfLife"],
-            br_cutoff      = br_cutoff,
-            energy_range   = energy_range or (None, None),
-            half_life_tol  = half_life_tol
+            iso=row["Isotope"],
+            hl=row["HalfLife"],
+            br_cutoff=br_cutoff,
+            energy_range=energy_range or (0, 1e5),
+            half_life_tol=half_life_tol,
+            delta_e=delta_e
         )
-        final_rows.append({
-            **row.to_dict(),
-            "ExpectedEnergies":        es,
+
+        # --- drop 511 keV line from expected ---
+        mask = [not np.isclose(e, 511.0, atol=delta_e) for e in es]
+        es = [e for e, keep in zip(es, mask) if keep]
+        br = [b for b, keep in zip(br, mask) if keep]
+
+        row_dict = row.to_dict()
+        row_dict.update({
+            "ExpectedEnergies": es,
             "ExpectedBranchingRatios": br
         })
+        rows.append(row_dict)
 
-    return pd.DataFrame(final_rows)
+    return pd.DataFrame(rows)
+
+def compute_br_match_score(
+    detected_energies: list[float],
+    detected_brs: list[float],
+    expected_energies: list[float],
+    expected_brs: list[float],
+    eff_func,
+    delta_e: float,
+    br_heavy_exp: float = 1.0
+) -> float:
+    """
+    Compute a branching-ratio match score between detected and expected gamma lines.
+
+    The score measures how well the detected peaks cover the expected
+    gamma intensity distribution, weighting each line by its branching
+    ratio and detector efficiency.
+
+    Parameters
+    ----------
+    detected_energies : list of float
+        Energies of detected peaks.
+    detected_brs : list of float
+        Branching ratios (%) of detected peaks.
+    expected_energies : list of float
+        Expected gamma energies for the isotope.
+    expected_brs : list of float
+        Expected branching ratios (%) for the isotope.
+    eff_func : object
+        Efficiency calibration object with methods `get_eff(E)` and `get_eff_error(E)`.
+    delta_e : float
+        Energy matching tolerance (keV).
+    br_heavy_exp : float, optional
+        Exponent that weights high-BR matches more heavily.
+
+    Returns
+    -------
+    float
+        Match score between 0.0 and 1.0, or np.nan if no valid data.
+    """
+    if not expected_brs or not expected_energies:
+        return np.nan
+
+    exp_brs_arr = np.array(expected_brs, dtype=float)
+    exp_effs = np.array([eff_func.get_eff(E) for E in expected_energies], dtype=float)
+    exp_weights = exp_brs_arr * exp_effs
+
+    detected_weights = 0.0
+    for E_det, br_det in zip(detected_energies, detected_brs):
+        match_mask = np.isclose(expected_energies, E_det, atol=delta_e)
+        if np.any(match_mask):
+            detected_weights += np.nansum(exp_brs_arr[match_mask] * exp_effs[match_mask])
+
+    sum_exp = np.nansum(exp_weights)
+    if sum_exp <= 0:
+        return np.nan
+
+    raw_ratio = detected_weights / sum_exp
+    return float(min(raw_ratio ** br_heavy_exp, 1.0))
+
+def append_brmatch_score(df, eff_func, delta_e, br_heavy_exp=1.0):
+    """
+    Compute and append BRMatchScore for each isotope row in the activity DataFrame.
+    """
+    df = df.copy()
+    scores = []
+
+    for _, row in df.iterrows():
+        detE = row.get("DetectedEnergies", []) or []
+        detBR = row.get("BranchingRatios", []) or []
+        expE = row.get("ExpectedEnergies", []) or []
+        expBR = row.get("ExpectedBranchingRatios", []) or []
+
+        score = compute_br_match_score(
+            detected_energies=detE,
+            detected_brs=detBR,
+            expected_energies=expE,
+            expected_brs=expBR,
+            eff_func=eff_func,
+            delta_e=delta_e,
+            br_heavy_exp=br_heavy_exp,
+        )
+        scores.append(score)
+
+    df["BRMatchScore"] = scores
+    return df
 
 
 # ─── helper functions ────────────────────────────────────────────────────────
 
 def _parse_iso(iso_name: str):
-    """Parse names like 'Cs-137', 'Cs137', 'Tc99m' → (element, mass, is_meta)."""
-    s = iso_name.strip().replace('_', '').replace(' ', '')
+    """
+    Parse isotope names like 'Cs-137', 'Cs137', 'Tc99m' → (element, mass, is_meta).
+
+    Returns
+    -------
+    (element: str | None, mass: int | None, is_meta: bool)
+    """
+    if not isinstance(iso_name, str):
+        return None, None, False
+
+    s = iso_name.strip().replace('_', '').replace(' ', '').replace('-', '')
+    if not s:
+        return None, None, False
+
     is_meta = s.endswith('m')
     if is_meta:
         s = s[:-1]
+
     m = re.match(r'^([A-Za-z]+)(\d+)$', s)
     if not m:
-        return None, None, False
+        return None, None, is_meta
+
     elt, mass = m.groups()
     return elt.capitalize(), int(mass), is_meta
 
 
 def get_natural_abundance(iso_name: str) -> float:
-    elt, mass, _ = _parse_iso(iso_name)
-    if elt is None:
-        return 0.0
-    entry = nist_mass.get((elt, mass)) or nist_mass.get(elt, {}).get(mass)
+    """
+    Returns natural abundance (%) for a given isotope if available.
+    Metastable isotopes are assigned 0.0 (no natural abundance).
+    Unknown isotopes or parsing failures return np.nan.
+    """
+    elt, mass, is_meta = _parse_iso(iso_name)
+
+    if elt is None or mass is None:
+        return np.nan
+    if is_meta:
+        return 0.0  # metastables are not naturally abundant
+
+    try:
+        entry = nist_mass.get((elt, mass)) or nist_mass.get(elt, {}).get(mass)
+    except Exception:
+        entry = None
+
     if entry is None:
-        return 0.0
+        return np.nan
+
     if isinstance(entry, dict):
-        return float(entry.get('abundance', 0.0))
+        val = entry.get("abundance")
+        return float(val) if val not in (None, "", "—") else np.nan
+
     if isinstance(entry, (tuple, list)) and len(entry) > 1:
-        return float(entry[1])
-    return 0.0
+        try:
+            return float(entry[1])
+        except Exception:
+            return np.nan
+
+    try:
+        return float(entry)
+    except Exception:
+        return np.nan
 
 
-def get_neutron_parent(iso_name: str) -> str | None:
-    elt, mass, _ = _parse_iso(iso_name)
-    if elt is None or mass <= 1:
+def get_ng_parent(iso_name: str) -> str | None:
+    """
+    Returns the neutron‐capture parent isotope name (n,γ) → product.
+    Example: Fe59 → Fe58
+    """
+    elt, mass, is_meta = _parse_iso(iso_name)
+    if elt is None or mass is None or mass <= 1 or is_meta:
         return None
-    return f"{elt}{mass-1}"
+    return f"{elt}{mass - 1}"
 
 
+def get_np_parent(iso_name: str) -> str | None:
+    """
+    Returns the neutron‐proton reaction parent isotope name (n,p) → product.
+    Example: Co58 ← Fe58 (if such reaction exists).
+    Uses naa_np_reactions.np_reaction mapping.
+    """
+    elt, mass, is_meta = _parse_iso(iso_name)
+    if elt is None or mass is None or is_meta:
+        return None
+    return npr.np_reaction(f"{elt}{mass}") or None
+
+
+# ─── main function ──────────────────────────────────────────────────
 def calculate_activities_from_summary(
     df_summary: pd.DataFrame,
     eff_func,
-    spectra_dict: dict
+    DELTA_E,
+    spectra_dict: dict,
 ) -> pd.DataFrame:
+
+#check that act unc is being done right!
+#and avg act unc
+#add case for single peak avg act unc
+    """
+    Calculates per-peak activities, uncertainties, and isotope-level summary metrics.
+
+    Physics basis:
+        net_counts / live_time = A * Bγ * ε_abs
+        → A = (net_counts / live_time) / (Bγ * ε_abs)
+
+    Uncertainty propagation:
+        (σA/A)^2 = (σC/C)^2 + (σ_ε/ε)^2  [BR uncertainty neglected]
+
+    Notes:
+        - Inverse-variance weighting for isotope-averaged activity
+        - PeakDomain ('sub'/'raw') is preserved for provenance
+        - Background flag = True for natural/parent isotopes
+    """
+
+    def _pos(x):
+        return (x is not None) and np.isfinite(x) and (x > 0)
+
     out_rows = []
+    bad_peaks = []
+
     for _, row in df_summary.iterrows():
-        spec     = row['Spectrum']
-        isotope  = row['Isotope']
-        energies = row['DetectedEnergies']
-        counts   = row['Counts']
-        uncs     = row['Uncertainties']
-        det_brs  = row['BranchingRatios']
-        exp_brs  = row['ExpectedBranchingRatios']
-        livetime = spectra_dict[spec].livetime
+        spec      = row["Spectrum"]
+        isotope   = row["Isotope"]
+        domain    = row.get("PeakDomain", "unknown")
+        energies  = row.get("DetectedEnergies", []) or []
+        counts    = row.get("Counts", []) or []
+        uncs      = row.get("Uncertainties", []) or []
+        det_brs   = row.get("BranchingRatios", []) or []
+        livetime  = getattr(spectra_dict.get(spec, None), "livetime", None)
 
         acts, act_uncs = [], []
+
+        # ── per-peak activity computation ────────────────────────────────────────
         for E, c, u, br in zip(energies, counts, uncs, det_brs):
-            br_frac = (br or 0) / 100.0
+            # skip annihilation (defensive; should already be filtered)
+            if np.isclose(E, 511.0, atol=1.0):
+                continue
+
+            br_frac = (br or 0.0) / 100.0
             eff     = eff_func.get_eff(E)
             eff_err = eff_func.get_eff_error(E)
-            if c is not None and u is not None and eff and eff_err is not None and br_frac > 0:
-                A     = c / (eff * br_frac * livetime)
-                rel_u = np.sqrt((u/abs(c) if c!=0 else 0)**2 + (eff_err/eff)**2)
-                Au    = abs(A) * rel_u
+
+            valid = (
+                _pos(c) and _pos(u) and _pos(livetime)
+                and _pos(eff) and (eff_err is not None)
+                and np.isfinite(eff_err) and (eff_err >= 0)
+                and (br_frac > 0)
+            )
+
+            if valid:
+                # activity per peak [Bq] = counts / (livetime * ε_abs * BR)
+                A = c / (eff * br_frac * livetime)
+
+                # uncertainty propagation (σC and σ_ε only)
+                rel_u = np.sqrt((u / c)**2 + (eff_err / eff)**2)
+                Au = abs(A) * rel_u
             else:
                 A, Au = None, None
+                bad_peaks.append({
+                    "Spectrum": spec, "Isotope": isotope, "Energy": float(E),
+                    "Counts": c, "Unc": u, "Eff": eff, "EffErr": eff_err,
+                    "BR_frac": br_frac, "LiveTime": livetime
+                })
             acts.append(A)
             act_uncs.append(Au)
 
-        valid_acts = [a for a in acts if a is not None]
-        valid_uncs = [u for u in act_uncs if u is not None]
-        avgA    = float(np.mean(valid_acts)) if valid_acts else np.nan
-        avg_unc = float(np.mean(valid_uncs)) if valid_uncs else np.nan
+        # ── average activity (inverse-variance weighted) ─────────────────────────
+        valid_acts = np.array([a for a in acts if _pos(a)])
+        valid_uncs = np.array([u for u in act_uncs if _pos(u)])
 
-        mismatches = [E for E, A, Au in zip(energies, acts, act_uncs)
-                      if A is not None and Au is not None and abs(A - avgA) > 2 * avg_unc]
+        if len(valid_acts) == 1:
+            # single-line case → just use that activity and its uncertainty
+            avgA = float(valid_acts[0])
+            avg_unc = float(valid_uncs[0])
+        elif len(valid_acts) and len(valid_uncs) == len(valid_acts):
+            # multiple lines → inverse-variance weighted mean
+            w = np.where(valid_uncs > 0, 1.0 / np.square(valid_uncs), 0.0)
+            if np.sum(w) > 0:
+                avgA = float(np.sum(w * valid_acts) / np.sum(w))
+                avg_unc = float(np.sqrt(1.0 / np.sum(w)))
+            else:
+                avgA, avg_unc = np.nan, np.nan
+        else:
+            avgA, avg_unc = np.nan, np.nan
 
-        sum_det = sum(det_brs) if det_brs else 0
-        sum_exp = sum(exp_brs) if exp_brs else 0
-        br_score = min(sum_det / sum_exp, 1.0) if sum_exp > 0 else None
 
-        nat_ab    = get_natural_abundance(isotope)
-        parent    = get_neutron_parent(isotope)
-        parent_ab = get_natural_abundance(parent) if parent else 0.0
-        is_bg     = (nat_ab > 0) or background_iso(isotope)
+        # ── isotope + abundance info ─────────────────────────────────────────────
+        elt, mass, is_meta = _parse_iso(isotope)
+        nat_ab = float(get_natural_abundance(isotope)) if elt else np.nan
 
+        if is_meta:
+            ng_parent = np.nan
+            np_parent = np.nan
+            ng_ab = np.nan
+            np_ab = np.nan
+        else:
+            ng_parent = get_ng_parent(isotope)
+            np_parent = get_np_parent(isotope) or np.nan
+            ng_ab = float(get_natural_abundance(ng_parent)) if ng_parent else np.nan
+            np_ab = float(get_natural_abundance(np_parent)) if np_parent else np.nan
+
+        # ── background logic  ──────────────────────────────────────
+        is_bg = (nat_ab > 0) or background_iso(isotope)
+
+        # ── output row construction ──────────────────────────────────────────────
         new = row.to_dict()
         new.update({
-            'Activities':             acts,
-            'ActivityUncertainties':  act_uncs,
-            'AvgActivity':            round(avgA, 2),
-            'AvgActivityUncertainty': round(avg_unc, 2),
-            'MismatchedEnergies':     mismatches,
-            'BRMatchScore':           br_score,
-            'is_background':          bool(is_bg),
-            'NatAbundance':           round(nat_ab, 4),
-            'NeutronParent':          parent,
-            'NeutronParentAbun':      round(parent_ab, 4)
+            "PeakDomain":             domain,
+            "Activities":             acts,
+            "ActivityUncertainties":  act_uncs,
+            "AvgActivity":            float(np.round(avgA, 3)) if np.isfinite(avgA) else np.nan,
+            "AvgActivityUncertainty": float(np.round(avg_unc, 3)) if np.isfinite(avg_unc) else np.nan,
+            "is_background":          bool(is_bg),
+            "NatAbundance":           nat_ab,
+            "NGParent":               ng_parent,
+            "NGParentAbun":           ng_ab,
+            "NPParent":               np_parent,
+            "NPParentAbun":           np_ab,
         })
         out_rows.append(new)
+
+    # ── warn about invalid peaks ────────────────────────────────────────────────
+    if bad_peaks:
+        import warnings
+        example = bad_peaks[0] if isinstance(bad_peaks[0], dict) else bad_peaks[:3]
+        warnings.warn(
+            f"[isotopalyzer] Skipped {len(bad_peaks)} invalid peaks. Example: {example}"
+        )
+
     return pd.DataFrame(out_rows)
 
-def filter_and_clean_activities(
-    activities_df: pd.DataFrame
-) -> pd.DataFrame:
+
+def attach_parent_xs(df: pd.DataFrame) -> pd.DataFrame:
     """
-    Clean up and compute ConfidenceScore with:
-      1) general missing-high-BR penalty
-      2) normalized metastable boost/penalty
+    Append thermal & fast (n,γ) and (n,p) cross sections for NGParent and NPParent.
+    Uses caching and vectorized mapping to avoid per-row fetch overhead.
     """
-    df = activities_df.copy()
-    def _round_list(xs, n): return [round(x, n) for x in xs]
+    import re, numpy as np
+    from analysis_methods import xsec_data
 
-    # 1 dp for energies, 2 dp for everything else
-    for col in ('DetectedEnergies', 'ExpectedEnergies'):
-        df[col] = df[col].apply(lambda lst: _round_list(lst, 1))
-    for col in ('Uncertainties','BranchingRatios','ExpectedBranchingRatios',
-                'Activities','ActivityUncertainties'):
-        df[col] = df[col].apply(lambda lst: _round_list(lst, 2))
+    _ISO_RE = re.compile(r"^([A-Za-z]+)-?(\d+)(m?)$", re.IGNORECASE)
 
-    # build (Spectrum, Isotope)→row lookup for ground-state finds
-    lookup = {(row.Spectrum, row.Isotope): row for _, row in df.iterrows()}
+    def _parse_iso_name(s: str):
+        if not isinstance(s, str) or not s or s.lower() in ("nan", "none"):
+            return None, None
+        m = _ISO_RE.match(s.strip())
+        return m.groups()[:2] if m else (None, None)
 
-    def _compute_confidence(r):
-        # --- base factors ---
-        det_ratio   = len(r['DetectedEnergies']) / len(r['ExpectedBranchingRatios']) if r['ExpectedBranchingRatios'] else 0
-        consistency = 1 - len(r['MismatchedEnergies']) / len(r['DetectedEnergies']) if r['DetectedEnergies'] else 0
-        rel_unc     = (r['AvgActivityUncertainty'] / r['AvgActivity']) if r['AvgActivity'] else 0
-        uncertainty = max(0, 1 - rel_unc)
-        plaus_score = 1.0 if r.get('plausibility','included')=='included' else 0.5
-        nat_score   = 1.0 if r.get('NatAbundance',0) > 0 else 0.0
-        parent_score= 1.0 if r.get('NeutronParentAbun',0) > 0 else 0.0
-        br_score    = r.get('BRMatchScore',0) or 0
-
-        base_score = (
-            0.2 * det_ratio +
-            0.2 * consistency +
-            0.15 * uncertainty +
-            0.2 * br_score +
-            0.1 * plaus_score +
-            0.075 * nat_score +
-            0.075 * parent_score
-        )
-
-        # --- general missing-high-BR penalty ---
-        exp_e, exp_br = r['ExpectedEnergies'], r['ExpectedBranchingRatios']
-        det_e = r['DetectedEnergies']
-        miss_br = sum(
-            br for E,br in zip(exp_e, exp_br)
-            if all(abs(E - d) > 0.1 for d in det_e)
-        )
-        total_br = sum(exp_br) or 1
-        penalty = miss_br / total_br
-        penalty_weight = 0.1
-        score = base_score * (1 - penalty_weight * penalty)
-
-        # --- metastable normalized adjustment ---
-        elt, mass, is_meta = _parse_iso(r['Isotope'])
-        if is_meta:
-            ground_key = (r['Spectrum'], f"{elt}{mass}")
-            if ground_key in lookup:
-                gr = lookup[ground_key]
-                # detection ratio of ground state
-                g_det = len(gr['DetectedEnergies']) / len(gr['ExpectedBranchingRatios']) if gr['ExpectedBranchingRatios'] else 0
-                # penalty fraction of missing ground lines
-                exp_e_g, exp_br_g = gr['ExpectedEnergies'], gr['ExpectedBranchingRatios']
-                det_e_g = gr['DetectedEnergies']
-                miss_br_g = sum(
-                    br for E,br in zip(exp_e_g, exp_br_g)
-                    if all(abs(E - d) > 0.1 for d in det_e_g)
-                )
-                total_br_g = sum(exp_br_g) or 1
-                penalty_g = miss_br_g / total_br_g
-
-                # normalize into ±1 range and apply multiplicative tweak
-                meta_factor = g_det - penalty_g
-                meta_weight = 0.1
-                score = score * (1 + meta_weight * meta_factor)
-
-        return round(max(score, 0), 2)
-
-    df['ConfidenceScore'] = df.apply(_compute_confidence, axis=1)
-    return df
-
-def filter_by_confidence(df: pd.DataFrame, min_confidence: float = 0.5) -> pd.DataFrame:
-    """
-    Return a copy of `df` keeping only rows whose ConfidenceScore ≥ min_confidence.
-
-    Parameters
-    ----------
-    df : pd.DataFrame
-        DataFrame containing a 'ConfidenceScore' column.
-    min_confidence : float
-        Threshold between 0.0 and 1.0. Rows with a lower score are dropped.
-
-    Returns
-    -------
-    pd.DataFrame
-        Filtered DataFrame with index reset.
-    """
-    mask = df['ConfidenceScore'] >= min_confidence
-    return df.loc[mask].reset_index(drop=True)
-
-
-def drop_metastables_without_ground(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Remove any metastable rows (Isotope ending in 'm') for which the corresponding
-    ground-state isotope (same elt+mass, no 'm') does NOT appear in the same Spectrum.
-    """
-    # build a lookup of what's present
-    present = set(zip(df['Spectrum'], df['Isotope']))
-
-    def _keep(row):
-        elt, mass, is_meta = _parse_iso(row['Isotope'])
-        # always keep ground/non-meta
-        if not is_meta:
-            return True
-        # only keep if ground state is present in same spectrum
-        ground = f"{elt}{mass}"
-        return (row['Spectrum'], ground) in present
-
-    mask = df.apply(_keep, axis=1)
-    return df.loc[mask].reset_index(drop=True)
-
-def branching_consistency_test(
-    row,
-    alpha: float = 0.05,
-    delta_e: float = 1.0        # keV matching tolerance
-) -> dict:
-    """
-    χ² test on BR‐normalized activities,
-    with one‐line leave‐out grace.
-    Returns dict(chi2, ndof, pvalue, consistent).
-    """
-    # 1) pull arrays
-    try:
-        acts  = np.array(row["Activities"],            float)
-        errs  = np.array(row["ActivityUncertainties"], float)
-        detE  = np.array(row["DetectedEnergies"],      float)
-        expE  = np.array(row["ExpectedEnergies"],      float)
-        expBR = np.array(row["ExpectedBranchingRatios"], float)
-    except Exception:
-        return dict(chi2=np.nan, ndof=0, pvalue=1.0, consistent=False)
-
-    # need at least one detected line
-    if detE.size < 1:
-        return dict(chi2=np.nan, ndof=0, pvalue=1.0, consistent=False)
-
-    # 2) match each detected line to nearest expected within delta_e
-    matched = []
-    for d in detE:
-        idxs = np.where(np.abs(expE - d) <= delta_e)[0]
-        if idxs.size:
-            best = idxs[np.argmin(np.abs(expE[idxs] - d))]
-            matched.append(expBR[best])
-    matched = np.array(matched, float)
-    if matched.size < 1:
-        return dict(chi2=np.nan, ndof=0, pvalue=1.0, consistent=False)
-
-    # 3) if only one line, auto‐pass
-    N = matched.size
-    if N < 2:
-        return dict(chi2=0.0, ndof=0, pvalue=1.0, consistent=True)
-
-    # 4) compute χ² on activities normalized by BR fraction
-    frac   = matched / 100.0
-    v      = acts[:N] / frac
-    sv     = errs[:N] / frac
-    w      = 1.0 / sv**2
-    vbar   = (v * w).sum() / w.sum()
-    chi2_v = ((v - vbar)**2 * w).sum()
-    ndof   = N - 1
-    pval   = chi2.sf(chi2_v, ndof)
-    consistent = (pval > alpha)
-
-    # 5) one‐line leave‐out grace
-    if not consistent and N >= 3:
-        for j in range(N):
-            v_j    = np.delete(v,  j)
-            sv_j   = np.delete(sv, j)
-            w_j    = 1.0 / sv_j**2
-            vbar_j = (v_j * w_j).sum() / w_j.sum()
-            chi2_j = ((v_j - vbar_j)**2 * w_j).sum()
-            pval_j = chi2.sf(chi2_j, N - 2)
-            if pval_j > alpha:
-                chi2_v, ndof, pval, consistent = chi2_j, N - 2, pval_j, True
-                break
-
-    return {
-        "chi2":       float(chi2_v),
-        "ndof":       int(ndof),
-        "pvalue":     float(pval),
-        "consistent": bool(consistent)
+    # four caches: (n,γ)/(n,p) × thermal/fast
+    caches = {
+        "ng_th": {}, "ng_fast": {},
+        "np_th": {}, "np_fast": {}
     }
 
+    def _fetch_single(isotope, reaction, energy, cache):
+        if isotope in cache:
+            return cache[isotope]
+        if not isotope or pd.isna(isotope):
+            cache[isotope] = np.nan
+            return np.nan
+        sym, mass = _parse_iso_name(str(isotope))
+        if sym is None:
+            cache[isotope] = np.nan
+            return np.nan
+        try:
+            val = xsec_data(sym, int(mass), reaction=reaction, energy=energy)
+        except Exception:
+            val = np.nan
+        cache[isotope] = val
+        return val
 
-def apply_chi2_filters(df, min_ndof=0, min_pvalue=0.01, redchi2_range=(0.0,5.0)):
-    df2 = df[df['consistent']]
-    df2 = df2[df2['ndof'] >= min_ndof]
-    df2 = df2[df2['pvalue'] >= min_pvalue]
+    ng_parents = sorted(set(df["NGParent"].dropna().astype(str)) - {"", "nan", "None"})
+    np_parents = sorted(set(df["NPParent"].dropna().astype(str)) - {"", "nan", "None"})
 
-    redchi2 = df2['chi2'] / df2['ndof'].replace(0, np.nan)
-    lo, hi = redchi2_range
+    # prefetch
+    for parent in ng_parents:
+        _fetch_single(parent, "(n,γ)", "thermal", caches["ng_th"])
+        _fetch_single(parent, "(n,γ)", "fast", caches["ng_fast"])
+    for parent in np_parents:
+        _fetch_single(parent, "(n,p)", "thermal", caches["np_th"])
+        _fetch_single(parent, "(n,p)", "fast", caches["np_fast"])
 
-    # keep rows with finite redchi2 in range OR ndof==0
-    mask = ((redchi2 >= lo) & (redchi2 <= hi)) | (df2['ndof'] == 0)
-    df2 = df2[mask]
+    df_out = df.copy()
+    df_out["NGParent_XSth"]   = df_out["NGParent"].astype(str).map(caches["ng_th"])
+    df_out["NGParent_XSfast"] = df_out["NGParent"].astype(str).map(caches["ng_fast"])
+    df_out["NPParent_XSth"]   = df_out["NPParent"].astype(str).map(caches["np_th"])
+    df_out["NPParent_XSfast"] = df_out["NPParent"].astype(str).map(caches["np_fast"])
 
-    return df2.reset_index(drop=True)
+    df_out.replace({"nan": np.nan, "None": np.nan, "": np.nan}, inplace=True)
+
+    print(f"[attach_parent_xs] Attached {len(caches['ng_th'])} NG and "
+          f"{len(caches['np_th'])} NP parents (thermal + fast).")
+    return df_out
 
 
-def resolve_shared_peaks(
-    df: pd.DataFrame,
-    spectra_dict: dict,
-    tol: float = 0.5
-) -> pd.DataFrame:
-    """
-    For each overlapping energy, solve A*x = b for included isotopes.
-    Backgrounds get fixed first, then included, then flagged.
-    Adds df['DeconvActivity'] per isotope.
-    """
-    df['DeconvActivity'] = 0.0
-    # group by spectrum
-    for spec, sub in df.groupby('Spectrum'):
-        livetime = spectra_dict[spec].livetime
-        # collect all unique peak energies
-        energies = set(e for lst in sub['DetectedEnergies'] for e in lst)
-        for E in energies:
-            # find candidates at this energy
-            cand = sub[sub['DetectedEnergies'].apply(
-                lambda lst: any(abs(e - E) <= tol for e in lst)
-            )]
-            # priority: background, included, flagged_synthetic
-            order = ['is_background','plausibility=="included"','plausibility=="flagged_synthetic"']
-            # build list in priority order
-            iso_list = []
-            for cond in order:
-                iso_list += list(cand.query(cond)['Isotope'])
-            iso_list = list(dict.fromkeys(iso_list))  # unique preserving order
-            if not iso_list:
-                continue
-            # build b and A
-            b = []
-            A = []
-            for iso in iso_list:
-                row = cand[cand['Isotope']==iso].iloc[0]
-                # find the matching branch ratio for this E
-                idx = [i for i,val in enumerate(row['DetectedEnergies']) if abs(val-E)<=tol][0]
-                b.append(row['Counts'][idx])
-                # expected BR for that energy
-                br = row['ExpectedBranchingRatios'][idx]
-                A.append(br/100.)
-            b = np.array(b)
-            A = np.array(A)[:,None]
-            # if only one isotope, assign directly
-            if len(iso_list)==1:
-                x = b/(A.flatten()*livetime)
-                df.loc[(df.Spectrum==spec)&(df.Isotope==iso_list[0]), 'DeconvActivity'] += x[0]
-            else:
-                # solve least squares for activities
-                sol = lsq_linear(A, b, bounds=(0, np.inf)).x
-                for iso,val in zip(iso_list, sol):
-                    df.loc[(df.Spectrum==spec)&(df.Isotope==iso), 'DeconvActivity'] += val/(livetime)
+def add_snr_columns(df, counts_col="Counts", unc_col="Uncertainties",
+                    activities_col="Activities", snr_col="SNRs",
+                    avg_snr_col="AvgSNR"):
+    df = df.copy()
+    snr_lists = []
+    avg_snrs = []
+
+    for counts, uncs in zip(df[counts_col], df[unc_col]):
+        snrs = []
+        for c, u in zip(counts, uncs):
+            snr = c / u if (u not in (0, None) and not np.isnan(u) and c is not None) else np.nan
+            snrs.append(snr)
+        snr_lists.append(snrs)
+
+        valid = [s for s in snrs if np.isfinite(s)]
+        avg_snrs.append(float(np.mean(valid)) if valid else np.nan)
+
+    df[snr_col] = snr_lists
+    df[avg_snr_col] = avg_snrs
     return df
 
 
@@ -977,14 +1191,14 @@ def plot_activity_trends(
     activities_df,
     spectra_dict,
     sample_masses,
-    sample_fish,
+    sample_info,
     sample_index,
     lower_energy_thresh,
     upper_energy_thresh,
     lower_half_life_limit,
     upper_half_life_limit,
     br_cutoff,
-    sort_by="auto"   # <-- now supports "auto", "count" or "confidence"
+    sort_by="auto"   # supports "auto", "count" or "confidence"
 ):
     df = activities_df.copy()
     df["Spec (t)"] = df["Spectrum"].map(
@@ -999,30 +1213,27 @@ def plot_activity_trends(
 
     # 2) decide metric if auto
     if sort_by == "auto":
-        if df["Spectrum"].nunique() > 1:
-            metric = "count"
-        else:
-            metric = "confidence"
+        metric = "count" if df["Spectrum"].nunique() > 1 else "confidence"
     else:
         metric = sort_by
 
     # 3) build isotope ordering
     if metric == "count":
-        counts = df.groupby("Isotope")["Spectrum"].nunique()
+        counts    = df.groupby("Isotope")["Spectrum"].nunique()
         iso_order = counts.sort_values(ascending=False).index.tolist()
     elif metric == "confidence":
-        maxconf = df.groupby("Isotope")["ConfidenceScore"].max()
+        maxconf   = df.groupby("Isotope")["Confidence"].max()
         iso_order = maxconf.sort_values(ascending=False).index.tolist()
     else:
         iso_order = sorted(df["Isotope"].unique())
 
-    # 4) draw
+    # 4) draw the bar chart
     fig = px.bar(
         df,
         x="Isotope",
         y="AvgActivity",
         error_y="AvgActivityUncertainty",
-        color="ConfidenceScore",
+        color="Confidence",                      # <— use your new column
         color_continuous_scale="Viridis",
         pattern_shape="Spec (t)",
         pattern_shape_sequence=["", "/", "x"],
@@ -1035,10 +1246,10 @@ def plot_activity_trends(
 
     # title & log‐y
     mass = sample_masses[sample_index]
-    fish = sample_fish[sample_index]
+    info = sample_info[sample_index]
     fig.update_layout(
         title={
-            "text": f"Neutron‐Activated Isotope Activity in {mass:.1f} g of {fish}",
+            "text": f"Neutron‐Activated Isotope Activity in {mass:.1f} g of {info}",
             "y": 0.96, "x": 0.5, "xanchor": "center"
         },
         yaxis_type="log",
@@ -1047,7 +1258,7 @@ def plot_activity_trends(
         margin=dict(t=100, b=60, l=80, r=200)
     )
 
-    # colorbar = confidence score, annotated with cuts
+    # colorbar (now annotates the confidence score and shows your cut params)
     fig.update_coloraxes(
         colorbar=dict(
             thickness=30,
@@ -1057,7 +1268,8 @@ def plot_activity_trends(
                     "Confidence Score = composite match metric<br>"
                     f"<span style='font-size:10px;'>"
                     f"Energy: {lower_energy_thresh}–{upper_energy_thresh} keV | "
-                    f"Half-life: {lower_half_life_limit:.1e} s–{upper_half_life_limit:.1e} s | "
+                    f"Half-life: {lower_half_life_limit:.1e} s–"
+                    f"{upper_half_life_limit:.1e} s | "
                     f"BR ≥ {br_cutoff}%"
                     "</span>"
                 ),
@@ -1065,8 +1277,8 @@ def plot_activity_trends(
             ),
             tickfont=dict(size=10)
         ),
-        cmin=df["ConfidenceScore"].min(),
-        cmax=df["ConfidenceScore"].max()
+        cmin=df["Confidence"].min(),
+        cmax=df["Confidence"].max()
     )
 
     return fig
