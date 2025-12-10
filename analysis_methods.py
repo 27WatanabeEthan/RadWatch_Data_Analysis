@@ -559,9 +559,7 @@ def calculate_concentration(dataframes, name_in, name_out, flux, irr_start, irr_
         df[name_out] = concentrations
     return dataframes
 
-import re
-import numpy as np
-import pandas as pd
+
 from datetime import datetime
 from pyteomics.mass import nist_mass
 
@@ -592,7 +590,8 @@ def calculate_concentration_v4(
     Notes:
       - atomic_mass_g from nist_mass is grams-per-atom (i.e., molar_mass / N_A)
       - IA must be in fractional units (0..1) for the capturing parent isotope
-      - If XSfast is present and XSth is NaN, we use fast_flux (or thermal flux if fast_flux is None)
+      - For fast reactions ((n,p), (n,α), (n,2n), etc.) we force XSfast + fast_flux.
+      - For (n,γ) we prefer XSth + thermal flux, falling back to XSfast if needed.
     """
 
     def _to_float(x):
@@ -667,15 +666,18 @@ def calculate_concentration_v4(
             t_half = _to_float(row.get("HalfLife", np.nan))
             if not np.isfinite(t_half) or t_half <= 0:
                 results.append(np.nan)
-                dropped.append({"Isotope": iso_name, "Reason": f"invalid half-life ({row.get('HalfLife')})"})
+                dropped.append({"Isotope": iso_name,
+                                "Reason": f"invalid half-life ({row.get('HalfLife')})"})
                 continue
             lam = np.log(2.0) / t_half
 
             # optional: drop if hopelessly decayed relative to delay
             if drop_if_fully_decayed and t_decay > decay_drop_halflives * t_half:
                 results.append(np.nan)
-                dropped.append({"Isotope": iso_name,
-                                "Reason": f"decayed away (t_decay={t_decay:.1f}s >> t_half={t_half:.1f}s)"})
+                dropped.append({
+                    "Isotope": iso_name,
+                    "Reason": f"decayed away (t_decay={t_decay:.1f}s >> t_half={t_half:.1f}s)"
+                })
                 if verbose:
                     print(f"[{idx}] {iso_name} ({spec_name}) — dropped: decayed away "
                           f"({t_decay/t_half:.1f} half-lives)")
@@ -693,7 +695,6 @@ def calculate_concentration_v4(
 
             # --------------- FAST NEUTRON REACTIONS ----------------
             if any(k in rxn for k in ["n,p", "np", "(n,p)", "n,a", "n,α", "n,2n", "n,t"]):
-                # Must use fast cross section
                 if np.isfinite(xs_fa):
                     xs = xs_fa
                     flux_use = fast_flux if fast_flux is not None else flux
@@ -715,7 +716,8 @@ def calculate_concentration_v4(
                     use_fast = True
                 else:
                     results.append(np.nan)
-                    dropped.append({"Isotope": iso_name, "Reason": "no XSth or XSfast for (n,γ)"})
+                    dropped.append({"Isotope": iso_name,
+                                    "Reason": "no XSth or XSfast for (n,γ)"})
                     continue
 
             # --------------- UNKNOWN → choose best available --------
@@ -745,18 +747,42 @@ def calculate_concentration_v4(
                                 "Reason": f"invalid ParentAbun ({row.get('ParentAbun')})"})
                 continue
 
-            # atomic mass of capturing parent (grams per atom)
-            base = parent_name if parent_name and parent_name.lower() != "nan" else iso_name
-            m = re.match(r"([A-Za-z]+)\s*-?\s*(\d+)", base)
+            # -----------------------------------------------------------
+            # Robust Parent Isotope Parser
+            # Accepts: Ni58, NI58, Ni-58, NI-58, ni 58, 58Ni, 58-Ni, etc.
+            # -----------------------------------------------------------
+            base_raw = parent_name if parent_name else iso_name
+            clean = str(base_raw).replace(" ", "").replace("_", "")
+
+            # Try standard: Ni58, Ni-58, NI58, etc.
+            m = re.match(r"([A-Za-z]+)-?(\d+)$", clean)
             if not m:
-                results.append(np.nan)
-                dropped.append({"Isotope": iso_name, "Reason": f"bad parent parse ({base})"})
-                continue
-            elem, mass = m.groups()
+                # Try reversed: 58Ni, 58-Ni
+                m = re.match(r"(\d+)-?([A-Za-z]+)$", clean)
+                if not m:
+                    results.append(np.nan)
+                    dropped.append({
+                        "Isotope": iso_name,
+                        "Reason": f'bad parent parse ("{parent_name}")'
+                    })
+                    continue
+                else:
+                    mass_str, elem_raw = m.groups()
+            else:
+                elem_raw, mass_str = m.groups()
+
+            # canonical element symbol: first letter upper, rest lower
+            elem = elem_raw[0].upper() + elem_raw[1:].lower()
+            mass = int(mass_str)
+
+            # atomic mass lookup from nist_mass
             try:
+                # Keys are like "Ni-58", "Co-60", etc.
                 atomic_mass_u = nist_mass[f"{elem}-{mass}"]  # g/mol
             except KeyError:
-                atomic_mass_u = nist_mass[elem][int(mass)][0]
+                # Some elements stored differently; try isotopic dict
+                atomic_mass_u = nist_mass[elem][mass][0]
+
             # grams per atom (i.e., molar mass / N_A)
             atomic_mass_g = float(atomic_mass_u) * 1.66054e-24
 
@@ -769,23 +795,25 @@ def calculate_concentration_v4(
             denom = flux_use * xs_cm2 * sat * decay_factor
             if not np.isfinite(denom) or denom <= 0:
                 results.append(np.nan)
-                dropped.append({"Isotope": iso_name, "Reason": "invalid flux/xs/sat/decay term"})
+                dropped.append({"Isotope": iso_name,
+                                "Reason": "invalid flux/xs/sat/decay term"})
                 continue
 
             # solve for number of parent target atoms present during irradiation
             N_target = A / denom  # atoms of the capturing isotope
 
-            # element mass fraction (NO extra /N_A here!)
+            # element mass fraction
             conc = (N_target * atomic_mass_g) / (IA * sample_mass)
 
             if verbose:
-                print(f"[{idx}] {iso_name} via {parent_name} ({spec_name})")
+                parent_label = parent_name if parent_name else f"{elem}-{mass}"
+                print(f"[{idx}] {iso_name} via {parent_label} ({spec_name})")
                 print(f"  A={A:.3e} Bq  t½={t_half:.3e}s  λ={lam:.3e}")
                 print(f"  XS={xs:.3f} b  Flux={flux_use:.3e} n/cm²/s  ({'fast' if use_fast else 'thermal'})")
                 print(f"  IA={IA:.6g}  ΔT_irr={delta_t_irr:.1f}s  Decay={t_decay:.1f}s")
                 print(f"  sat={sat:.3e}  decay_factor={decay_factor:.3e}")
                 print(f"  N_target={N_target:.3e} atoms")
-                print(f"→ Parent {parent_name or base} concentration = {conc:.3e} (fractional mass)\n")
+                print(f"→ Parent {parent_label} concentration = {conc:.3e} (fractional mass)\n")
 
             results.append(conc)
 
