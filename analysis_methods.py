@@ -251,18 +251,15 @@ class Efficiency(object):
     import plotly.graph_objects as go
 
 
-    def plotter_pretty(self, ylim=None, save=False, title="Efficiency Curve", logy=True):
+    def plotter_pretty(self, ylim=None, save=False, title="Efficiency Curve"):
         """
-        Plots the detector efficiency calibration curve with uncertainty bands and optional log scaling.
+        Plots a nice pretty plot of the efficiency and it's uncertainty as well as the fit.
 
-        Arguments:
-            ylim  - optional upper limit for the y-axis
-            save  - if True, saves the plot as a PNG
-            title - title of the plot
-            logy  - whether to use a logarithmic y-axis (default True)
+        # Arguments:
+        ylim - sets a y limit on the plot in case the uncertainty makes the plot unreadable \n
+        save - boolean values that establishes if you want to save the plot as a png \n
+        title - sets the title of the plot, defaults to "Efficiency Curve"
         """
-
-        # --- base traces ---
         fig = go.Figure([
             go.Scatter(
                 name='Measurements',
@@ -270,24 +267,23 @@ class Efficiency(object):
                 y=self.values,
                 mode='markers',
                 error_y=dict(
-                    type='data',
+                    type='data',  # value of error bar given in data coordinates
                     array=self.unc,
-                    visible=True
-                ),
-                marker=dict(color='black', size=7, opacity=0.7),
+                    visible=True)
             ),
             go.Scatter(
                 name='Fitted Curve',
                 x=self.space,
                 y=self.fit,
                 mode='lines',
-                line=dict(color='rgb(31, 119, 180)', width=3),
+                line=dict(color='rgb(31, 119, 180)'),
             ),
             go.Scatter(
                 name='Upper Bound',
                 x=self.space,
                 y=self.fit_upper,
                 mode='lines',
+                marker=dict(color="#444"),
                 line=dict(width=0),
                 showlegend=False
             ),
@@ -295,44 +291,37 @@ class Efficiency(object):
                 name='Lower Bound',
                 x=self.space,
                 y=self.fit_lower,
+                marker=dict(color="#444"),
                 line=dict(width=0),
                 mode='lines',
-                fillcolor='rgba(31, 119, 180, 0.25)',
+                fillcolor='rgba(68, 68, 68, 0.3)',
                 fill='tonexty',
                 showlegend=False
             )
         ])
-
-        # --- layout styling ---
         fig.update_layout(
             xaxis_title='Energy [keV]',
-            yaxis_title="Absolute Efficiency",
+            yaxis_title="Efficiency",
             title=title,
-            hovermode="x unified",
-            template="plotly_white",
-            font=dict(family="Arial", color="black", size=14),
-            legend=dict(
-                bgcolor='rgba(255,255,255,0.8)',
-                bordercolor='gray',
-                borderwidth=1
-            ),
+            hovermode="x"
         )
-
-        # --- apply scaling ---
-        if logy:
-            fig.update_yaxes(type="log")
-            # auto-scale nicely
-            y_min = max(np.nanmin(self.values) * 0.7, 1e-6)
-            y_max = ylim if ylim else np.nanmax(self.values) * 1.5
-            fig.update_yaxes(range=[np.log10(y_min), np.log10(y_max)])
-        elif ylim:
+        plot_color = 'plotly_white'
+        text_color = 'black'
+        if ylim:
             fig.update_yaxes(range=[-0.002, ylim])
-
-        fig.update_xaxes(showgrid=True, gridcolor='lightgray', linecolor='gray')
-        fig.update_yaxes(showgrid=True, gridcolor='lightgray', linecolor='gray')
-
+        fig.update_layout(plot_bgcolor='rgba(0,0,0,0)',
+                          template=plot_color)
+        fig.update_yaxes(showgrid=True,
+                         gridcolor='gray',
+                         linecolor=text_color,
+                         tickcolor=text_color,
+                         )
+        fig.update_xaxes(gridcolor='gray',
+                         linecolor=text_color,
+                         tickcolor=text_color,
+                         )
         if save:
-            fig.write_image(f"{title.replace(' ','_')}.png", scale=3)
+            fig.write_image(f"{title.replace(' ','_')}.png")
         fig.show()
 
 
@@ -692,21 +681,58 @@ def calculate_concentration_v4(
                           f"({t_decay/t_half:.1f} half-lives)")
                 continue
 
-            # cross section / flux selection
+            # -------------------------------------------------------
+            #  PHYSICALLY CORRECT CROSS-SECTION / FLUX SELECTION
+            # -------------------------------------------------------
+            rxn = str(row.get("RXN_TYPE", "")).lower().replace(" ", "")
+
             xs_th = _to_float(row.get("XSth", np.nan))
             xs_fa = _to_float(row.get("XSfast", np.nan))
+
             use_fast = False
-            if np.isfinite(xs_th):
-                xs = xs_th
-                flux_use = flux
-            elif np.isfinite(xs_fa):
-                xs = xs_fa
-                use_fast = True
-                flux_use = fast_flux if fast_flux is not None else flux
+
+            # --------------- FAST NEUTRON REACTIONS ----------------
+            if any(k in rxn for k in ["n,p", "np", "(n,p)", "n,a", "n,α", "n,2n", "n,t"]):
+                # Must use fast cross section
+                if np.isfinite(xs_fa):
+                    xs = xs_fa
+                    flux_use = fast_flux if fast_flux is not None else flux
+                    use_fast = True
+                else:
+                    results.append(np.nan)
+                    dropped.append({"Isotope": iso_name,
+                                    "Reason": f"fast reaction {rxn} but no XSfast available"})
+                    continue
+
+            # --------------- THERMAL CAPTURE (n,γ) ------------------
+            elif "n,g" in rxn or "ng" in rxn or rxn.strip() in ["n,gamma", "gamma"]:
+                if np.isfinite(xs_th):
+                    xs = xs_th
+                    flux_use = flux
+                elif np.isfinite(xs_fa):
+                    xs = xs_fa
+                    flux_use = fast_flux if fast_flux is not None else flux
+                    use_fast = True
+                else:
+                    results.append(np.nan)
+                    dropped.append({"Isotope": iso_name, "Reason": "no XSth or XSfast for (n,γ)"})
+                    continue
+
+            # --------------- UNKNOWN → choose best available --------
             else:
-                results.append(np.nan)
-                dropped.append({"Isotope": iso_name, "Reason": "missing cross section"})
-                continue
+                if np.isfinite(xs_th):
+                    xs = xs_th
+                    flux_use = flux
+                elif np.isfinite(xs_fa):
+                    xs = xs_fa
+                    flux_use = fast_flux if fast_flux is not None else flux
+                    use_fast = True
+                else:
+                    results.append(np.nan)
+                    dropped.append({"Isotope": iso_name,
+                                    "Reason": f"unknown RXN_TYPE={rxn} and no usable XS"})
+                    continue
+
             xs_cm2 = xs * BARN_TO_CM2
 
             # isotopic abundance for the capturing parent
