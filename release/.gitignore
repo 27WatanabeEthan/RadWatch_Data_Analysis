@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environments
+naa_env/
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# NAA pipeline caches (regenerated at runtime)
+data/cache/
+data/gamma_db_nndc.pkl
+
+# Run registry backups (kept by pipeline, not needed in repo)
+data/run_registry.jsonl.bak.*
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
