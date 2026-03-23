@@ -1,0 +1,3 @@
+sample_id,sample_label,mass_g,matrix_type,livetime_s,cooling_time_s,irr_duration_s,flux_total,n_channels,energy_cal_slope,energy_cal_intercept,eff_model,eff_a,eff_b,source_file
+lab11_etcheverry,Etcheverry,0.385,plant_tissue,91572,518400,7200,3.85e12,8192,0.205775,0.2632,power_law,4.8964,-0.931,NAA data.xlsx
+lab11_lewis,Lewis,0.464,plant_tissue,77464,604800,7200,3.85e12,8192,0.205775,0.2632,power_law,4.8964,-0.931,NAA data.xlsx

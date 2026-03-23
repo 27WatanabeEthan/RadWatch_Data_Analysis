@@ -1,0 +1,1982 @@
+{
+  "crm_data": {
+    "IAEA-407": {
+      "Na": {
+        "value_ppm": 2430,
+        "unc_ppm": 160,
+        "cert_type": "C"
+      },
+      "Mg": {
+        "value_ppm": 1060,
+        "unc_ppm": 110,
+        "cert_type": "C"
+      },
+      "K": {
+        "value_ppm": 9870,
+        "unc_ppm": 570,
+        "cert_type": "C"
+      },
+      "Ca": {
+        "value_ppm": 1960,
+        "unc_ppm": 190,
+        "cert_type": "C"
+      },
+      "Fe": {
+        "value_ppm": 146,
+        "unc_ppm": 14,
+        "cert_type": "C"
+      },
+      "Zn": {
+        "value_ppm": 67.1,
+        "unc_ppm": 3.8,
+        "cert_type": "C"
+      },
+      "Cu": {
+        "value_ppm": 3.28,
+        "unc_ppm": 0.24,
+        "cert_type": "C"
+      },
+      "Mn": {
+        "value_ppm": 3.52,
+        "unc_ppm": 0.32,
+        "cert_type": "C"
+      },
+      "As": {
+        "value_ppm": 12.6,
+        "unc_ppm": 0.7,
+        "cert_type": "C"
+      },
+      "Se": {
+        "value_ppm": 2.83,
+        "unc_ppm": 0.19,
+        "cert_type": "C"
+      },
+      "Br": {
+        "value_ppm": 23.0,
+        "unc_ppm": 4.0,
+        "cert_type": "I"
+      },
+      "Rb": {
+        "value_ppm": 2.72,
+        "unc_ppm": 0.25,
+        "cert_type": "C"
+      },
+      "Sr": {
+        "value_ppm": 10.5,
+        "unc_ppm": 1.0,
+        "cert_type": "C"
+      },
+      "Cr": {
+        "value_ppm": 0.73,
+        "unc_ppm": 0.1,
+        "cert_type": "C"
+      },
+      "Co": {
+        "value_ppm": 0.1,
+        "unc_ppm": 0.012,
+        "cert_type": "C"
+      },
+      "Hg": {
+        "value_ppm": 0.222,
+        "unc_ppm": 0.024,
+        "cert_type": "C"
+      },
+      "Cs": {
+        "value_ppm": 0.061,
+        "unc_ppm": 0.006,
+        "cert_type": "C"
+      },
+      "Sb": {
+        "value_ppm": 0.015,
+        "unc_ppm": 0.002,
+        "cert_type": "C"
+      },
+      "Ag": {
+        "value_ppm": 0.038,
+        "unc_ppm": 0.006,
+        "cert_type": "C"
+      },
+      "Mo": {
+        "value_ppm": 0.05,
+        "unc_ppm": 0.005,
+        "cert_type": "I"
+      },
+      "Cd": {
+        "value_ppm": 0.189,
+        "unc_ppm": 0.019,
+        "cert_type": "C"
+      },
+      "Ba": {
+        "value_ppm": 1.61,
+        "unc_ppm": 0.16,
+        "cert_type": "I"
+      },
+      "V": {
+        "value_ppm": 0.14,
+        "unc_ppm": 0.02,
+        "cert_type": "I"
+      },
+      "Ni": {
+        "value_ppm": 0.6,
+        "unc_ppm": 0.09,
+        "cert_type": "I"
+      },
+      "Pb": {
+        "value_ppm": 0.12,
+        "unc_ppm": 0.018,
+        "cert_type": "C"
+      },
+      "Sn": {
+        "value_ppm": 0.064,
+        "unc_ppm": 0.01,
+        "cert_type": "I"
+      },
+      "La": {
+        "value_ppm": 0.0054,
+        "unc_ppm": 0.001,
+        "cert_type": "I"
+      },
+      "Sm": {
+        "value_ppm": 0.0009,
+        "unc_ppm": 0.0002,
+        "cert_type": "I"
+      },
+      "Sc": {
+        "value_ppm": 0.0047,
+        "unc_ppm": 0.001,
+        "cert_type": "I"
+      },
+      "Th": {
+        "value_ppm": 0.0013,
+        "unc_ppm": 0.0003,
+        "cert_type": "I"
+      },
+      "U": {
+        "value_ppm": 0.0097,
+        "unc_ppm": 0.002,
+        "cert_type": "I"
+      },
+      "Ce": {
+        "value_ppm": 0.012,
+        "unc_ppm": 0.003,
+        "cert_type": "I"
+      },
+      "Eu": {
+        "value_ppm": 0.00036,
+        "unc_ppm": 0.0001,
+        "cert_type": "I"
+      },
+      "Au": {
+        "value_ppm": 0.0015,
+        "unc_ppm": 0.0004,
+        "cert_type": "I"
+      },
+      "I": {
+        "value_ppm": 3.45,
+        "unc_ppm": 0.5,
+        "cert_type": "I"
+      },
+      "Cl": {
+        "value_ppm": 5300,
+        "unc_ppm": 500,
+        "cert_type": "I"
+      },
+      "P": {
+        "value_ppm": 8800,
+        "unc_ppm": 700,
+        "cert_type": "I"
+      },
+      "S": {
+        "value_ppm": 8200,
+        "unc_ppm": 600,
+        "cert_type": "I"
+      }
+    },
+    "IAEA-436": {
+      "Na": {
+        "value_ppm": 5040,
+        "unc_ppm": 220,
+        "cert_type": "C"
+      },
+      "Mg": {
+        "value_ppm": 1180,
+        "unc_ppm": 60,
+        "cert_type": "C"
+      },
+      "K": {
+        "value_ppm": 14700,
+        "unc_ppm": 700,
+        "cert_type": "C"
+      },
+      "Ca": {
+        "value_ppm": 680,
+        "unc_ppm": 60,
+        "cert_type": "I"
+      },
+      "Fe": {
+        "value_ppm": 9.4,
+        "unc_ppm": 1.0,
+        "cert_type": "C"
+      },
+      "Zn": {
+        "value_ppm": 17.6,
+        "unc_ppm": 1.4,
+        "cert_type": "C"
+      },
+      "Cu": {
+        "value_ppm": 2.2,
+        "unc_ppm": 0.15,
+        "cert_type": "C"
+      },
+      "Mn": {
+        "value_ppm": 0.58,
+        "unc_ppm": 0.05,
+        "cert_type": "C"
+      },
+      "As": {
+        "value_ppm": 4.83,
+        "unc_ppm": 0.25,
+        "cert_type": "C"
+      },
+      "Se": {
+        "value_ppm": 2.78,
+        "unc_ppm": 0.14,
+        "cert_type": "C"
+      },
+      "Br": {
+        "value_ppm": 19.7,
+        "unc_ppm": 1.5,
+        "cert_type": "I"
+      },
+      "Rb": {
+        "value_ppm": 4.85,
+        "unc_ppm": 0.35,
+        "cert_type": "C"
+      },
+      "Sr": {
+        "value_ppm": 1.06,
+        "unc_ppm": 0.1,
+        "cert_type": "C"
+      },
+      "Cr": {
+        "value_ppm": 0.29,
+        "unc_ppm": 0.05,
+        "cert_type": "I"
+      },
+      "Co": {
+        "value_ppm": 0.024,
+        "unc_ppm": 0.003,
+        "cert_type": "C"
+      },
+      "Hg": {
+        "value_ppm": 4.19,
+        "unc_ppm": 0.36,
+        "cert_type": "C"
+      },
+      "Cs": {
+        "value_ppm": 0.048,
+        "unc_ppm": 0.005,
+        "cert_type": "C"
+      },
+      "Sb": {
+        "value_ppm": 0.008,
+        "unc_ppm": 0.002,
+        "cert_type": "I"
+      },
+      "Ag": {
+        "value_ppm": 0.015,
+        "unc_ppm": 0.004,
+        "cert_type": "C"
+      },
+      "Cd": {
+        "value_ppm": 0.052,
+        "unc_ppm": 0.006,
+        "cert_type": "C"
+      },
+      "V": {
+        "value_ppm": 0.026,
+        "unc_ppm": 0.004,
+        "cert_type": "I"
+      },
+      "Ni": {
+        "value_ppm": 0.11,
+        "unc_ppm": 0.02,
+        "cert_type": "I"
+      },
+      "Pb": {
+        "value_ppm": 0.04,
+        "unc_ppm": 0.005,
+        "cert_type": "C"
+      },
+      "Cl": {
+        "value_ppm": 9600,
+        "unc_ppm": 600,
+        "cert_type": "I"
+      },
+      "P": {
+        "value_ppm": 10200,
+        "unc_ppm": 500,
+        "cert_type": "I"
+      },
+      "I": {
+        "value_ppm": 1.4,
+        "unc_ppm": 0.2,
+        "cert_type": "I"
+      }
+    },
+    "DORM-4": {
+      "Na": {
+        "value_ppm": 3300,
+        "unc_ppm": 200,
+        "cert_type": "I"
+      },
+      "K": {
+        "value_ppm": 15800,
+        "unc_ppm": 800,
+        "cert_type": "I"
+      },
+      "Fe": {
+        "value_ppm": 341,
+        "unc_ppm": 27,
+        "cert_type": "C"
+      },
+      "Zn": {
+        "value_ppm": 52.2,
+        "unc_ppm": 3.2,
+        "cert_type": "C"
+      },
+      "Cu": {
+        "value_ppm": 15.9,
+        "unc_ppm": 0.9,
+        "cert_type": "C"
+      },
+      "Mn": {
+        "value_ppm": 3.17,
+        "unc_ppm": 0.26,
+        "cert_type": "C"
+      },
+      "As": {
+        "value_ppm": 6.8,
+        "unc_ppm": 0.64,
+        "cert_type": "C"
+      },
+      "Se": {
+        "value_ppm": 3.56,
+        "unc_ppm": 0.34,
+        "cert_type": "C"
+      },
+      "Cr": {
+        "value_ppm": 1.87,
+        "unc_ppm": 0.16,
+        "cert_type": "C"
+      },
+      "Co": {
+        "value_ppm": 0.25,
+        "unc_ppm": 0.022,
+        "cert_type": "C"
+      },
+      "Hg": {
+        "value_ppm": 0.41,
+        "unc_ppm": 0.055,
+        "cert_type": "C"
+      },
+      "Cd": {
+        "value_ppm": 0.306,
+        "unc_ppm": 0.015,
+        "cert_type": "C"
+      },
+      "Ni": {
+        "value_ppm": 1.36,
+        "unc_ppm": 0.22,
+        "cert_type": "C"
+      },
+      "Pb": {
+        "value_ppm": 0.416,
+        "unc_ppm": 0.053,
+        "cert_type": "C"
+      },
+      "Sr": {
+        "value_ppm": 29.5,
+        "unc_ppm": 2.3,
+        "cert_type": "C"
+      }
+    },
+    "DOLT-5": {
+      "Fe": {
+        "value_ppm": 1070,
+        "unc_ppm": 80,
+        "cert_type": "C"
+      },
+      "Zn": {
+        "value_ppm": 105.3,
+        "unc_ppm": 5.4,
+        "cert_type": "C"
+      },
+      "Cu": {
+        "value_ppm": 35.0,
+        "unc_ppm": 2.4,
+        "cert_type": "C"
+      },
+      "Mn": {
+        "value_ppm": 8.87,
+        "unc_ppm": 0.4,
+        "cert_type": "C"
+      },
+      "As": {
+        "value_ppm": 34.6,
+        "unc_ppm": 2.4,
+        "cert_type": "C"
+      },
+      "Se": {
+        "value_ppm": 8.3,
+        "unc_ppm": 1.3,
+        "cert_type": "C"
+      },
+      "Cd": {
+        "value_ppm": 14.5,
+        "unc_ppm": 0.6,
+        "cert_type": "C"
+      },
+      "Hg": {
+        "value_ppm": 0.44,
+        "unc_ppm": 0.18,
+        "cert_type": "C"
+      },
+      "Ni": {
+        "value_ppm": 1.71,
+        "unc_ppm": 0.56,
+        "cert_type": "C"
+      },
+      "Pb": {
+        "value_ppm": 0.162,
+        "unc_ppm": 0.032,
+        "cert_type": "C"
+      },
+      "Sr": {
+        "value_ppm": 3.5,
+        "unc_ppm": 0.5,
+        "cert_type": "I"
+      },
+      "Co": {
+        "value_ppm": 0.27,
+        "unc_ppm": 0.03,
+        "cert_type": "I"
+      },
+      "Ag": {
+        "value_ppm": 2.05,
+        "unc_ppm": 0.07,
+        "cert_type": "C"
+      }
+    },
+    "NIST-1566b": {
+      "Na": {
+        "value_ppm": 3547,
+        "unc_ppm": 49,
+        "cert_type": "C"
+      },
+      "Mg": {
+        "value_ppm": 1085,
+        "unc_ppm": 23,
+        "cert_type": "C"
+      },
+      "K": {
+        "value_ppm": 6520,
+        "unc_ppm": 90,
+        "cert_type": "C"
+      },
+      "Ca": {
+        "value_ppm": 838,
+        "unc_ppm": 200,
+        "cert_type": "C"
+      },
+      "Fe": {
+        "value_ppm": 205.8,
+        "unc_ppm": 6.8,
+        "cert_type": "C"
+      },
+      "Zn": {
+        "value_ppm": 1424,
+        "unc_ppm": 46,
+        "cert_type": "C"
+      },
+      "Cu": {
+        "value_ppm": 71.6,
+        "unc_ppm": 1.6,
+        "cert_type": "C"
+      },
+      "Mn": {
+        "value_ppm": 18.5,
+        "unc_ppm": 0.2,
+        "cert_type": "C"
+      },
+      "As": {
+        "value_ppm": 7.65,
+        "unc_ppm": 0.65,
+        "cert_type": "C"
+      },
+      "Se": {
+        "value_ppm": 2.06,
+        "unc_ppm": 0.15,
+        "cert_type": "C"
+      },
+      "Rb": {
+        "value_ppm": 3.26,
+        "unc_ppm": 0.2,
+        "cert_type": "C"
+      },
+      "Sr": {
+        "value_ppm": 9.5,
+        "unc_ppm": 0.5,
+        "cert_type": "I"
+      },
+      "Cr": {
+        "value_ppm": 0.5,
+        "unc_ppm": 0.16,
+        "cert_type": "I"
+      },
+      "Co": {
+        "value_ppm": 0.371,
+        "unc_ppm": 0.009,
+        "cert_type": "C"
+      },
+      "Hg": {
+        "value_ppm": 0.0371,
+        "unc_ppm": 0.0013,
+        "cert_type": "C"
+      },
+      "Cd": {
+        "value_ppm": 2.48,
+        "unc_ppm": 0.08,
+        "cert_type": "C"
+      },
+      "Ag": {
+        "value_ppm": 0.666,
+        "unc_ppm": 0.009,
+        "cert_type": "C"
+      },
+      "Mo": {
+        "value_ppm": 0.35,
+        "unc_ppm": 0.05,
+        "cert_type": "I"
+      },
+      "Ni": {
+        "value_ppm": 1.04,
+        "unc_ppm": 0.09,
+        "cert_type": "C"
+      },
+      "Pb": {
+        "value_ppm": 0.308,
+        "unc_ppm": 0.009,
+        "cert_type": "C"
+      },
+      "V": {
+        "value_ppm": 0.577,
+        "unc_ppm": 0.023,
+        "cert_type": "C"
+      },
+      "Sn": {
+        "value_ppm": 0.062,
+        "unc_ppm": 0.01,
+        "cert_type": "I"
+      },
+      "La": {
+        "value_ppm": 0.292,
+        "unc_ppm": 0.02,
+        "cert_type": "I"
+      },
+      "Th": {
+        "value_ppm": 0.064,
+        "unc_ppm": 0.01,
+        "cert_type": "I"
+      },
+      "U": {
+        "value_ppm": 0.255,
+        "unc_ppm": 0.014,
+        "cert_type": "C"
+      },
+      "Cl": {
+        "value_ppm": 8200,
+        "unc_ppm": 400,
+        "cert_type": "I"
+      },
+      "P": {
+        "value_ppm": 5860,
+        "unc_ppm": 100,
+        "cert_type": "I"
+      },
+      "S": {
+        "value_ppm": 7780,
+        "unc_ppm": 300,
+        "cert_type": "I"
+      },
+      "Sb": {
+        "value_ppm": 0.011,
+        "unc_ppm": 0.002,
+        "cert_type": "I"
+      },
+      "Ba": {
+        "value_ppm": 8.6,
+        "unc_ppm": 0.4,
+        "cert_type": "I"
+      },
+      "Ce": {
+        "value_ppm": 0.56,
+        "unc_ppm": 0.04,
+        "cert_type": "I"
+      },
+      "Sm": {
+        "value_ppm": 0.056,
+        "unc_ppm": 0.006,
+        "cert_type": "I"
+      },
+      "Sc": {
+        "value_ppm": 0.012,
+        "unc_ppm": 0.002,
+        "cert_type": "I"
+      },
+      "Eu": {
+        "value_ppm": 0.012,
+        "unc_ppm": 0.002,
+        "cert_type": "I"
+      },
+      "I": {
+        "value_ppm": 4.46,
+        "unc_ppm": 0.42,
+        "cert_type": "I"
+      },
+      "Cs": {
+        "value_ppm": 0.044,
+        "unc_ppm": 0.003,
+        "cert_type": "I"
+      },
+      "Br": {
+        "value_ppm": 51.8,
+        "unc_ppm": 3.0,
+        "cert_type": "I"
+      },
+      "Au": {
+        "value_ppm": 0.0002,
+        "unc_ppm": 0.0001,
+        "cert_type": "R"
+      }
+    },
+    "NIST-1547": {
+      "Na": {
+        "value_ppm": 24,
+        "unc_ppm": 2,
+        "cert_type": "C"
+      },
+      "Mg": {
+        "value_ppm": 4320,
+        "unc_ppm": 80,
+        "cert_type": "C"
+      },
+      "K": {
+        "value_ppm": 24300,
+        "unc_ppm": 300,
+        "cert_type": "C"
+      },
+      "Ca": {
+        "value_ppm": 15600,
+        "unc_ppm": 200,
+        "cert_type": "C"
+      },
+      "Fe": {
+        "value_ppm": 218,
+        "unc_ppm": 14,
+        "cert_type": "C"
+      },
+      "Zn": {
+        "value_ppm": 17.9,
+        "unc_ppm": 0.4,
+        "cert_type": "C"
+      },
+      "Cu": {
+        "value_ppm": 3.7,
+        "unc_ppm": 0.4,
+        "cert_type": "C"
+      },
+      "Mn": {
+        "value_ppm": 98,
+        "unc_ppm": 3,
+        "cert_type": "C"
+      },
+      "As": {
+        "value_ppm": 0.06,
+        "unc_ppm": 0.018,
+        "cert_type": "C"
+      },
+      "Se": {
+        "value_ppm": 0.12,
+        "unc_ppm": 0.009,
+        "cert_type": "C"
+      },
+      "Rb": {
+        "value_ppm": 19.7,
+        "unc_ppm": 1.2,
+        "cert_type": "C"
+      },
+      "Sr": {
+        "value_ppm": 53,
+        "unc_ppm": 4,
+        "cert_type": "C"
+      },
+      "Cr": {
+        "value_ppm": 1.0,
+        "unc_ppm": 0.2,
+        "cert_type": "I"
+      },
+      "Ni": {
+        "value_ppm": 0.69,
+        "unc_ppm": 0.09,
+        "cert_type": "C"
+      },
+      "Pb": {
+        "value_ppm": 0.87,
+        "unc_ppm": 0.03,
+        "cert_type": "C"
+      },
+      "Ba": {
+        "value_ppm": 124,
+        "unc_ppm": 4,
+        "cert_type": "C"
+      },
+      "Cl": {
+        "value_ppm": 360,
+        "unc_ppm": 19,
+        "cert_type": "C"
+      },
+      "P": {
+        "value_ppm": 1370,
+        "unc_ppm": 70,
+        "cert_type": "C"
+      },
+      "S": {
+        "value_ppm": 1200,
+        "unc_ppm": 100,
+        "cert_type": "I"
+      },
+      "Mo": {
+        "value_ppm": 0.06,
+        "unc_ppm": 0.008,
+        "cert_type": "C"
+      },
+      "La": {
+        "value_ppm": 9.4,
+        "unc_ppm": 0.2,
+        "cert_type": "C"
+      },
+      "Ce": {
+        "value_ppm": 10.0,
+        "unc_ppm": 0.5,
+        "cert_type": "I"
+      },
+      "Sm": {
+        "value_ppm": 0.0,
+        "unc_ppm": 0.0,
+        "cert_type": "R"
+      },
+      "Sc": {
+        "value_ppm": 0.039,
+        "unc_ppm": 0.003,
+        "cert_type": "I"
+      },
+      "V": {
+        "value_ppm": 0.37,
+        "unc_ppm": 0.03,
+        "cert_type": "C"
+      },
+      "Th": {
+        "value_ppm": 0.05,
+        "unc_ppm": 0.01,
+        "cert_type": "I"
+      },
+      "U": {
+        "value_ppm": 0.015,
+        "unc_ppm": 0.003,
+        "cert_type": "I"
+      },
+      "Co": {
+        "value_ppm": 0.07,
+        "unc_ppm": 0.007,
+        "cert_type": "I"
+      },
+      "Cd": {
+        "value_ppm": 0.026,
+        "unc_ppm": 0.003,
+        "cert_type": "C"
+      },
+      "Hg": {
+        "value_ppm": 0.031,
+        "unc_ppm": 0.007,
+        "cert_type": "C"
+      },
+      "Ag": {
+        "value_ppm": 0.03,
+        "unc_ppm": 0.005,
+        "cert_type": "I"
+      },
+      "Sb": {
+        "value_ppm": 0.02,
+        "unc_ppm": 0.003,
+        "cert_type": "I"
+      }
+    },
+    "NIST-1515": {
+      "Na": {
+        "value_ppm": 24.4,
+        "unc_ppm": 1.2,
+        "cert_type": "C"
+      },
+      "Mg": {
+        "value_ppm": 2710,
+        "unc_ppm": 80,
+        "cert_type": "C"
+      },
+      "K": {
+        "value_ppm": 16100,
+        "unc_ppm": 200,
+        "cert_type": "C"
+      },
+      "Ca": {
+        "value_ppm": 15260,
+        "unc_ppm": 150,
+        "cert_type": "C"
+      },
+      "Fe": {
+        "value_ppm": 83,
+        "unc_ppm": 5,
+        "cert_type": "C"
+      },
+      "Zn": {
+        "value_ppm": 12.5,
+        "unc_ppm": 0.3,
+        "cert_type": "C"
+      },
+      "Cu": {
+        "value_ppm": 5.64,
+        "unc_ppm": 0.24,
+        "cert_type": "C"
+      },
+      "Mn": {
+        "value_ppm": 54,
+        "unc_ppm": 3,
+        "cert_type": "C"
+      },
+      "As": {
+        "value_ppm": 0.038,
+        "unc_ppm": 0.007,
+        "cert_type": "C"
+      },
+      "Se": {
+        "value_ppm": 0.05,
+        "unc_ppm": 0.009,
+        "cert_type": "C"
+      },
+      "Rb": {
+        "value_ppm": 10.2,
+        "unc_ppm": 1.5,
+        "cert_type": "C"
+      },
+      "Sr": {
+        "value_ppm": 25,
+        "unc_ppm": 2,
+        "cert_type": "C"
+      },
+      "Cr": {
+        "value_ppm": 0.3,
+        "unc_ppm": 0.03,
+        "cert_type": "I"
+      },
+      "Ba": {
+        "value_ppm": 49,
+        "unc_ppm": 2,
+        "cert_type": "C"
+      },
+      "P": {
+        "value_ppm": 1590,
+        "unc_ppm": 110,
+        "cert_type": "C"
+      },
+      "S": {
+        "value_ppm": 1800,
+        "unc_ppm": 100,
+        "cert_type": "I"
+      },
+      "Cl": {
+        "value_ppm": 579,
+        "unc_ppm": 23,
+        "cert_type": "C"
+      },
+      "La": {
+        "value_ppm": 20.5,
+        "unc_ppm": 1.4,
+        "cert_type": "I"
+      },
+      "V": {
+        "value_ppm": 0.26,
+        "unc_ppm": 0.03,
+        "cert_type": "C"
+      },
+      "Ni": {
+        "value_ppm": 0.91,
+        "unc_ppm": 0.12,
+        "cert_type": "C"
+      },
+      "Co": {
+        "value_ppm": 0.09,
+        "unc_ppm": 0.01,
+        "cert_type": "I"
+      },
+      "Pb": {
+        "value_ppm": 0.47,
+        "unc_ppm": 0.024,
+        "cert_type": "C"
+      },
+      "Cd": {
+        "value_ppm": 0.013,
+        "unc_ppm": 0.002,
+        "cert_type": "C"
+      },
+      "Mo": {
+        "value_ppm": 0.094,
+        "unc_ppm": 0.013,
+        "cert_type": "C"
+      },
+      "Sb": {
+        "value_ppm": 0.013,
+        "unc_ppm": 0.003,
+        "cert_type": "I"
+      },
+      "Sc": {
+        "value_ppm": 0.03,
+        "unc_ppm": 0.003,
+        "cert_type": "I"
+      },
+      "Hg": {
+        "value_ppm": 0.044,
+        "unc_ppm": 0.004,
+        "cert_type": "C"
+      },
+      "Th": {
+        "value_ppm": 0.03,
+        "unc_ppm": 0.01,
+        "cert_type": "I"
+      },
+      "U": {
+        "value_ppm": 0.006,
+        "unc_ppm": 0.002,
+        "cert_type": "I"
+      },
+      "Ce": {
+        "value_ppm": 3.0,
+        "unc_ppm": 0.5,
+        "cert_type": "I"
+      },
+      "Eu": {
+        "value_ppm": 0.0,
+        "unc_ppm": 0.0,
+        "cert_type": "R"
+      }
+    },
+    "IAEA-Soil-7": {
+      "Na": {
+        "value_ppm": 2400,
+        "unc_ppm": 200,
+        "cert_type": "R"
+      },
+      "Mg": {
+        "value_ppm": 11300,
+        "unc_ppm": 600,
+        "cert_type": "R"
+      },
+      "Al": {
+        "value_ppm": 47000,
+        "unc_ppm": 2000,
+        "cert_type": "R"
+      },
+      "Si": {
+        "value_ppm": 180000,
+        "unc_ppm": 5000,
+        "cert_type": "R"
+      },
+      "K": {
+        "value_ppm": 12100,
+        "unc_ppm": 700,
+        "cert_type": "R"
+      },
+      "Ca": {
+        "value_ppm": 163000,
+        "unc_ppm": 5000,
+        "cert_type": "R"
+      },
+      "Ti": {
+        "value_ppm": 3000,
+        "unc_ppm": 200,
+        "cert_type": "R"
+      },
+      "Fe": {
+        "value_ppm": 25700,
+        "unc_ppm": 500,
+        "cert_type": "C"
+      },
+      "Mn": {
+        "value_ppm": 631,
+        "unc_ppm": 16,
+        "cert_type": "C"
+      },
+      "Zn": {
+        "value_ppm": 104,
+        "unc_ppm": 6,
+        "cert_type": "C"
+      },
+      "Cu": {
+        "value_ppm": 11.0,
+        "unc_ppm": 2.0,
+        "cert_type": "I"
+      },
+      "Cr": {
+        "value_ppm": 60,
+        "unc_ppm": 7,
+        "cert_type": "C"
+      },
+      "Co": {
+        "value_ppm": 8.9,
+        "unc_ppm": 0.8,
+        "cert_type": "C"
+      },
+      "Ni": {
+        "value_ppm": 26,
+        "unc_ppm": 3,
+        "cert_type": "C"
+      },
+      "As": {
+        "value_ppm": 13.4,
+        "unc_ppm": 0.8,
+        "cert_type": "C"
+      },
+      "Rb": {
+        "value_ppm": 51,
+        "unc_ppm": 4,
+        "cert_type": "C"
+      },
+      "Sr": {
+        "value_ppm": 108,
+        "unc_ppm": 6,
+        "cert_type": "C"
+      },
+      "Zr": {
+        "value_ppm": 185,
+        "unc_ppm": 25,
+        "cert_type": "R"
+      },
+      "Ba": {
+        "value_ppm": 159,
+        "unc_ppm": 32,
+        "cert_type": "R"
+      },
+      "La": {
+        "value_ppm": 28,
+        "unc_ppm": 1,
+        "cert_type": "C"
+      },
+      "Ce": {
+        "value_ppm": 61,
+        "unc_ppm": 5,
+        "cert_type": "C"
+      },
+      "Nd": {
+        "value_ppm": 30,
+        "unc_ppm": 6,
+        "cert_type": "R"
+      },
+      "Sm": {
+        "value_ppm": 5.1,
+        "unc_ppm": 0.3,
+        "cert_type": "C"
+      },
+      "Eu": {
+        "value_ppm": 1.0,
+        "unc_ppm": 0.1,
+        "cert_type": "C"
+      },
+      "Tb": {
+        "value_ppm": 0.6,
+        "unc_ppm": 0.1,
+        "cert_type": "C"
+      },
+      "Yb": {
+        "value_ppm": 2.4,
+        "unc_ppm": 0.2,
+        "cert_type": "C"
+      },
+      "Lu": {
+        "value_ppm": 0.3,
+        "unc_ppm": 0.03,
+        "cert_type": "C"
+      },
+      "Hf": {
+        "value_ppm": 5.1,
+        "unc_ppm": 0.3,
+        "cert_type": "C"
+      },
+      "Ta": {
+        "value_ppm": 0.8,
+        "unc_ppm": 0.2,
+        "cert_type": "R"
+      },
+      "Th": {
+        "value_ppm": 8.2,
+        "unc_ppm": 0.5,
+        "cert_type": "C"
+      },
+      "U": {
+        "value_ppm": 2.6,
+        "unc_ppm": 0.3,
+        "cert_type": "C"
+      },
+      "Sc": {
+        "value_ppm": 8.3,
+        "unc_ppm": 0.6,
+        "cert_type": "C"
+      },
+      "V": {
+        "value_ppm": 66,
+        "unc_ppm": 4,
+        "cert_type": "C"
+      },
+      "Cs": {
+        "value_ppm": 5.4,
+        "unc_ppm": 0.4,
+        "cert_type": "C"
+      },
+      "Sb": {
+        "value_ppm": 1.7,
+        "unc_ppm": 0.2,
+        "cert_type": "C"
+      },
+      "Se": {
+        "value_ppm": 0.4,
+        "unc_ppm": 0.1,
+        "cert_type": "I"
+      },
+      "Br": {
+        "value_ppm": 3.0,
+        "unc_ppm": 0.5,
+        "cert_type": "I"
+      },
+      "Pb": {
+        "value_ppm": 60,
+        "unc_ppm": 8,
+        "cert_type": "C"
+      },
+      "Cd": {
+        "value_ppm": 1.3,
+        "unc_ppm": 0.2,
+        "cert_type": "C"
+      },
+      "Hg": {
+        "value_ppm": 0.04,
+        "unc_ppm": 0.01,
+        "cert_type": "I"
+      },
+      "Ag": {
+        "value_ppm": 0.3,
+        "unc_ppm": 0.1,
+        "cert_type": "I"
+      },
+      "Mo": {
+        "value_ppm": 1.7,
+        "unc_ppm": 0.4,
+        "cert_type": "I"
+      },
+      "Sn": {
+        "value_ppm": 3.7,
+        "unc_ppm": 0.7,
+        "cert_type": "R"
+      },
+      "W": {
+        "value_ppm": 1.0,
+        "unc_ppm": 0.3,
+        "cert_type": "I"
+      },
+      "Cl": {
+        "value_ppm": 95,
+        "unc_ppm": 20,
+        "cert_type": "I"
+      },
+      "P": {
+        "value_ppm": 460,
+        "unc_ppm": 60,
+        "cert_type": "I"
+      },
+      "S": {
+        "value_ppm": 970,
+        "unc_ppm": 100,
+        "cert_type": "I"
+      }
+    },
+    "NIST-2709a": {
+      "Al": {
+        "value_ppm": 73600,
+        "unc_ppm": 1600,
+        "cert_type": "C"
+      },
+      "Ca": {
+        "value_ppm": 18900,
+        "unc_ppm": 500,
+        "cert_type": "C"
+      },
+      "Fe": {
+        "value_ppm": 33600,
+        "unc_ppm": 700,
+        "cert_type": "C"
+      },
+      "K": {
+        "value_ppm": 20500,
+        "unc_ppm": 600,
+        "cert_type": "C"
+      },
+      "Mg": {
+        "value_ppm": 15100,
+        "unc_ppm": 500,
+        "cert_type": "C"
+      },
+      "Na": {
+        "value_ppm": 11400,
+        "unc_ppm": 400,
+        "cert_type": "C"
+      },
+      "Ti": {
+        "value_ppm": 3420,
+        "unc_ppm": 170,
+        "cert_type": "C"
+      },
+      "Mn": {
+        "value_ppm": 529,
+        "unc_ppm": 18,
+        "cert_type": "C"
+      },
+      "Zn": {
+        "value_ppm": 103,
+        "unc_ppm": 4,
+        "cert_type": "C"
+      },
+      "Cu": {
+        "value_ppm": 33.9,
+        "unc_ppm": 0.5,
+        "cert_type": "C"
+      },
+      "Cr": {
+        "value_ppm": 130,
+        "unc_ppm": 9,
+        "cert_type": "C"
+      },
+      "Co": {
+        "value_ppm": 12.8,
+        "unc_ppm": 0.2,
+        "cert_type": "C"
+      },
+      "Ni": {
+        "value_ppm": 85,
+        "unc_ppm": 2,
+        "cert_type": "C"
+      },
+      "As": {
+        "value_ppm": 10.5,
+        "unc_ppm": 0.3,
+        "cert_type": "C"
+      },
+      "Sr": {
+        "value_ppm": 239,
+        "unc_ppm": 6,
+        "cert_type": "C"
+      },
+      "Ba": {
+        "value_ppm": 979,
+        "unc_ppm": 28,
+        "cert_type": "C"
+      },
+      "Pb": {
+        "value_ppm": 17.3,
+        "unc_ppm": 0.1,
+        "cert_type": "C"
+      },
+      "V": {
+        "value_ppm": 110,
+        "unc_ppm": 11,
+        "cert_type": "C"
+      },
+      "Sc": {
+        "value_ppm": 12.0,
+        "unc_ppm": 0.5,
+        "cert_type": "I"
+      },
+      "Rb": {
+        "value_ppm": 98,
+        "unc_ppm": 5,
+        "cert_type": "I"
+      },
+      "Th": {
+        "value_ppm": 11.0,
+        "unc_ppm": 0.5,
+        "cert_type": "I"
+      },
+      "U": {
+        "value_ppm": 3.15,
+        "unc_ppm": 0.08,
+        "cert_type": "C"
+      },
+      "Sb": {
+        "value_ppm": 1.55,
+        "unc_ppm": 0.1,
+        "cert_type": "I"
+      },
+      "La": {
+        "value_ppm": 23,
+        "unc_ppm": 2,
+        "cert_type": "I"
+      },
+      "Ce": {
+        "value_ppm": 43,
+        "unc_ppm": 3,
+        "cert_type": "I"
+      },
+      "Sm": {
+        "value_ppm": 4.2,
+        "unc_ppm": 0.3,
+        "cert_type": "I"
+      },
+      "Eu": {
+        "value_ppm": 0.95,
+        "unc_ppm": 0.08,
+        "cert_type": "I"
+      },
+      "Hf": {
+        "value_ppm": 3.9,
+        "unc_ppm": 0.3,
+        "cert_type": "I"
+      },
+      "Ta": {
+        "value_ppm": 0.7,
+        "unc_ppm": 0.2,
+        "cert_type": "I"
+      },
+      "Cs": {
+        "value_ppm": 5.0,
+        "unc_ppm": 0.3,
+        "cert_type": "I"
+      },
+      "Se": {
+        "value_ppm": 1.57,
+        "unc_ppm": 0.08,
+        "cert_type": "C"
+      },
+      "Cd": {
+        "value_ppm": 0.371,
+        "unc_ppm": 0.002,
+        "cert_type": "C"
+      }
+    }
+  },
+  "naa_sensitivity": {
+    "Na": {
+      "target": "Na-23",
+      "abundance": 1.0,
+      "sigma_th": 0.53,
+      "product": "Na-24",
+      "gamma_keV": 1368.6,
+      "br_max": 1.0,
+      "half_life_s": 53856,
+      "fom": 0.53
+    },
+    "Mg": {
+      "target": "Mg-26",
+      "abundance": 0.1101,
+      "sigma_th": 0.0382,
+      "product": "Mg-27",
+      "gamma_keV": 843.7,
+      "br_max": 0.718,
+      "half_life_s": 567.5,
+      "fom": 0.00301977876
+    },
+    "Al": {
+      "target": "Al-27",
+      "abundance": 1.0,
+      "sigma_th": 0.231,
+      "product": "Al-28",
+      "gamma_keV": 1779.0,
+      "br_max": 1.0,
+      "half_life_s": 134.5,
+      "fom": 0.231
+    },
+    "Cl": {
+      "target": "Cl-37",
+      "abundance": 0.2424,
+      "sigma_th": 0.433,
+      "product": "Cl-38",
+      "gamma_keV": 1642.7,
+      "br_max": 0.329,
+      "half_life_s": 2234,
+      "fom": 0.034531576800000005
+    },
+    "K": {
+      "target": "K-41",
+      "abundance": 0.0673,
+      "sigma_th": 1.46,
+      "product": "K-42",
+      "gamma_keV": 1524.6,
+      "br_max": 0.188,
+      "half_life_s": 44496,
+      "fom": 0.018472504
+    },
+    "Ca": {
+      "target": "Ca-48",
+      "abundance": 0.00187,
+      "sigma_th": 1.09,
+      "product": "Ca-49",
+      "gamma_keV": 3084.4,
+      "br_max": 0.921,
+      "half_life_s": 523.2,
+      "fom": 0.0018772743000000003
+    },
+    "Sc": {
+      "target": "Sc-45",
+      "abundance": 1.0,
+      "sigma_th": 27.2,
+      "product": "Sc-46",
+      "gamma_keV": 889.3,
+      "br_max": 1.0,
+      "half_life_s": 7240000.0,
+      "fom": 27.2
+    },
+    "Ti": {
+      "target": "Ti-50",
+      "abundance": 0.0518,
+      "sigma_th": 0.179,
+      "product": "Ti-51",
+      "gamma_keV": 320.1,
+      "br_max": 0.93,
+      "half_life_s": 345.6,
+      "fom": 0.008623146
+    },
+    "V": {
+      "target": "V-51",
+      "abundance": 0.9975,
+      "sigma_th": 4.92,
+      "product": "V-52",
+      "gamma_keV": 1434.1,
+      "br_max": 1.0,
+      "half_life_s": 225.0,
+      "fom": 4.9077
+    },
+    "Cr": {
+      "target": "Cr-50",
+      "abundance": 0.04345,
+      "sigma_th": 15.9,
+      "product": "Cr-51",
+      "gamma_keV": 320.1,
+      "br_max": 0.0986,
+      "half_life_s": 2390000.0,
+      "fom": 0.068118303
+    },
+    "Mn": {
+      "target": "Mn-55",
+      "abundance": 1.0,
+      "sigma_th": 13.36,
+      "product": "Mn-56",
+      "gamma_keV": 846.8,
+      "br_max": 0.989,
+      "half_life_s": 9284,
+      "fom": 13.21304
+    },
+    "Fe": {
+      "target": "Fe-58",
+      "abundance": 0.00282,
+      "sigma_th": 1.28,
+      "product": "Fe-59",
+      "gamma_keV": 1099.2,
+      "br_max": 0.565,
+      "half_life_s": 3850000.0,
+      "fom": 0.0020394239999999998
+    },
+    "Co": {
+      "target": "Co-59",
+      "abundance": 1.0,
+      "sigma_th": 37.18,
+      "product": "Co-60",
+      "gamma_keV": 1173.2,
+      "br_max": 0.999,
+      "half_life_s": 166000000.0,
+      "fom": 37.14282
+    },
+    "Ni": {
+      "target": "Ni-64",
+      "abundance": 0.00926,
+      "sigma_th": 1.52,
+      "product": "Ni-65",
+      "gamma_keV": 1481.8,
+      "br_max": 0.236,
+      "half_life_s": 9069,
+      "fom": 0.0033217471999999995
+    },
+    "Cu": {
+      "target": "Cu-63",
+      "abundance": 0.6915,
+      "sigma_th": 4.5,
+      "product": "Cu-64",
+      "gamma_keV": 1345.8,
+      "br_max": 0.00473,
+      "half_life_s": 45730,
+      "fom": 0.014718577499999998
+    },
+    "Zn": {
+      "target": "Zn-64",
+      "abundance": 0.4917,
+      "sigma_th": 0.79,
+      "product": "Zn-65",
+      "gamma_keV": 1115.5,
+      "br_max": 0.506,
+      "half_life_s": 21100000.0,
+      "fom": 0.19655215800000003
+    },
+    "As": {
+      "target": "As-75",
+      "abundance": 1.0,
+      "sigma_th": 4.23,
+      "product": "As-76",
+      "gamma_keV": 559.1,
+      "br_max": 0.45,
+      "half_life_s": 93312,
+      "fom": 1.9035000000000002
+    },
+    "Se": {
+      "target": "Se-74",
+      "abundance": 0.00889,
+      "sigma_th": 51.8,
+      "product": "Se-75",
+      "gamma_keV": 264.7,
+      "br_max": 0.589,
+      "half_life_s": 10300000.0,
+      "fom": 0.271235678
+    },
+    "Br": {
+      "target": "Br-81",
+      "abundance": 0.4931,
+      "sigma_th": 2.69,
+      "product": "Br-82",
+      "gamma_keV": 776.5,
+      "br_max": 0.834,
+      "half_life_s": 127137,
+      "fom": 1.106250126
+    },
+    "Rb": {
+      "target": "Rb-85",
+      "abundance": 0.7217,
+      "sigma_th": 0.473,
+      "product": "Rb-86",
+      "gamma_keV": 1076.6,
+      "br_max": 0.0864,
+      "half_life_s": 1610000.0,
+      "fom": 0.02949385824
+    },
+    "Sr": {
+      "target": "Sr-84",
+      "abundance": 0.0056,
+      "sigma_th": 0.87,
+      "product": "Sr-85",
+      "gamma_keV": 514.0,
+      "br_max": 0.96,
+      "half_life_s": 5600000.0,
+      "fom": 0.004677119999999999
+    },
+    "Mo": {
+      "target": "Mo-98",
+      "abundance": 0.2439,
+      "sigma_th": 0.13,
+      "product": "Mo-99",
+      "gamma_keV": 140.5,
+      "br_max": 0.891,
+      "half_life_s": 237166,
+      "fom": 0.028250937
+    },
+    "Ag": {
+      "target": "Ag-109",
+      "abundance": 0.4832,
+      "sigma_th": 91.0,
+      "product": "Ag-110m",
+      "gamma_keV": 657.8,
+      "br_max": 0.943,
+      "half_life_s": 21600000.0,
+      "fom": 41.4648416
+    },
+    "Cd": {
+      "target": "Cd-114",
+      "abundance": 0.2873,
+      "sigma_th": 0.34,
+      "product": "Cd-115",
+      "gamma_keV": 527.9,
+      "br_max": 0.274,
+      "half_life_s": 192845,
+      "fom": 0.026764868000000004
+    },
+    "Sn": {
+      "target": "Sn-112",
+      "abundance": 0.0097,
+      "sigma_th": 1.0,
+      "product": "Sn-113",
+      "gamma_keV": 391.7,
+      "br_max": 0.6497,
+      "half_life_s": 9940000.0,
+      "fom": 0.006302090000000001
+    },
+    "Sb": {
+      "target": "Sb-121",
+      "abundance": 0.5721,
+      "sigma_th": 5.77,
+      "product": "Sb-122",
+      "gamma_keV": 564.2,
+      "br_max": 0.708,
+      "half_life_s": 235152,
+      "fom": 2.337120036
+    },
+    "I": {
+      "target": "I-127",
+      "abundance": 1.0,
+      "sigma_th": 6.15,
+      "product": "I-128",
+      "gamma_keV": 442.9,
+      "br_max": 0.169,
+      "half_life_s": 1498,
+      "fom": 1.0393500000000002
+    },
+    "Cs": {
+      "target": "Cs-133",
+      "abundance": 1.0,
+      "sigma_th": 30.4,
+      "product": "Cs-134",
+      "gamma_keV": 795.9,
+      "br_max": 0.854,
+      "half_life_s": 65100000.0,
+      "fom": 25.961599999999997
+    },
+    "Ba": {
+      "target": "Ba-130",
+      "abundance": 0.00106,
+      "sigma_th": 8.8,
+      "product": "Ba-131",
+      "gamma_keV": 496.3,
+      "br_max": 0.48,
+      "half_life_s": 993600,
+      "fom": 0.00447744
+    },
+    "La": {
+      "target": "La-139",
+      "abundance": 0.9991,
+      "sigma_th": 9.04,
+      "product": "La-140",
+      "gamma_keV": 1596.2,
+      "br_max": 0.954,
+      "half_life_s": 145037,
+      "fom": 8.616398255999998
+    },
+    "Ce": {
+      "target": "Ce-140",
+      "abundance": 0.8848,
+      "sigma_th": 0.571,
+      "product": "Ce-141",
+      "gamma_keV": 145.4,
+      "br_max": 0.484,
+      "half_life_s": 2810000.0,
+      "fom": 0.2445268672
+    },
+    "Sm": {
+      "target": "Sm-152",
+      "abundance": 0.2675,
+      "sigma_th": 206.0,
+      "product": "Sm-153",
+      "gamma_keV": 103.2,
+      "br_max": 0.293,
+      "half_life_s": 166872,
+      "fom": 16.145765
+    },
+    "Eu": {
+      "target": "Eu-151",
+      "abundance": 0.4781,
+      "sigma_th": 9198.0,
+      "product": "Eu-152",
+      "gamma_keV": 1408.0,
+      "br_max": 0.21,
+      "half_life_s": 427000000.0,
+      "fom": 923.488398
+    },
+    "Tb": {
+      "target": "Tb-159",
+      "abundance": 1.0,
+      "sigma_th": 23.4,
+      "product": "Tb-160",
+      "gamma_keV": 879.4,
+      "br_max": 0.301,
+      "half_life_s": 6260000.0,
+      "fom": 7.043399999999999
+    },
+    "Yb": {
+      "target": "Yb-174",
+      "abundance": 0.3174,
+      "sigma_th": 69.4,
+      "product": "Yb-175",
+      "gamma_keV": 396.3,
+      "br_max": 0.132,
+      "half_life_s": 362534,
+      "fom": 2.9076379200000004
+    },
+    "Lu": {
+      "target": "Lu-176",
+      "abundance": 0.0259,
+      "sigma_th": 2090.0,
+      "product": "Lu-177",
+      "gamma_keV": 208.4,
+      "br_max": 0.104,
+      "half_life_s": 574387,
+      "fom": 5.629624
+    },
+    "Hf": {
+      "target": "Hf-180",
+      "abundance": 0.3508,
+      "sigma_th": 13.04,
+      "product": "Hf-181",
+      "gamma_keV": 482.2,
+      "br_max": 0.805,
+      "half_life_s": 3660000.0,
+      "fom": 3.68241776
+    },
+    "Ta": {
+      "target": "Ta-181",
+      "abundance": 0.99988,
+      "sigma_th": 20.5,
+      "product": "Ta-182",
+      "gamma_keV": 1221.4,
+      "br_max": 0.271,
+      "half_life_s": 9900000.0,
+      "fom": 5.554833340000001
+    },
+    "W": {
+      "target": "W-186",
+      "abundance": 0.2843,
+      "sigma_th": 37.9,
+      "product": "W-187",
+      "gamma_keV": 685.8,
+      "br_max": 0.332,
+      "half_life_s": 86184,
+      "fom": 3.5772900400000003
+    },
+    "Au": {
+      "target": "Au-197",
+      "abundance": 1.0,
+      "sigma_th": 98.65,
+      "product": "Au-198",
+      "gamma_keV": 411.8,
+      "br_max": 0.956,
+      "half_life_s": 232934,
+      "fom": 94.3094
+    },
+    "Hg": {
+      "target": "Hg-196",
+      "abundance": 0.0015,
+      "sigma_th": 3080.0,
+      "product": "Hg-197",
+      "gamma_keV": 77.4,
+      "br_max": 0.187,
+      "half_life_s": 232035,
+      "fom": 0.86394
+    },
+    "Th": {
+      "target": "Th-232",
+      "abundance": 1.0,
+      "sigma_th": 7.37,
+      "product": "Pa-233",
+      "gamma_keV": 312.2,
+      "br_max": 0.386,
+      "half_life_s": 2330000.0,
+      "fom": 2.84482
+    },
+    "U": {
+      "target": "U-238",
+      "abundance": 0.9927,
+      "sigma_th": 2.68,
+      "product": "U-239",
+      "gamma_keV": 74.7,
+      "br_max": 0.532,
+      "half_life_s": 1407,
+      "fom": 1.4153519520000002
+    },
+    "Pd": {
+      "target": "Pd-108",
+      "abundance": 0.2646,
+      "sigma_th": 8.55,
+      "product": "Pd-109",
+      "gamma_keV": 88.0,
+      "br_max": 0.036,
+      "half_life_s": 48924,
+      "fom": 0.08144388000000001
+    },
+    "Zr": {
+      "target": "Zr-94",
+      "abundance": 0.1738,
+      "sigma_th": 0.0499,
+      "product": "Zr-95",
+      "gamma_keV": 756.7,
+      "br_max": 0.544,
+      "half_life_s": 5530000.0,
+      "fom": 0.00471790528
+    },
+    "Nb": {
+      "target": "Nb-93",
+      "abundance": 1.0,
+      "sigma_th": 1.15,
+      "product": "Nb-94m",
+      "gamma_keV": 871.1,
+      "br_max": 0.005,
+      "half_life_s": 380,
+      "fom": 0.00575
+    },
+    "Ru": {
+      "target": "Ru-104",
+      "abundance": 0.1862,
+      "sigma_th": 0.31,
+      "product": "Ru-105",
+      "gamma_keV": 724.3,
+      "br_max": 0.473,
+      "half_life_s": 15984,
+      "fom": 0.027302506
+    },
+    "Rh": {
+      "target": "Rh-103",
+      "abundance": 1.0,
+      "sigma_th": 145.0,
+      "product": "Rh-104m",
+      "gamma_keV": 51.4,
+      "br_max": 0.47,
+      "half_life_s": 260,
+      "fom": 68.14999999999999
+    },
+    "Te": {
+      "target": "Te-130",
+      "abundance": 0.3408,
+      "sigma_th": 0.29,
+      "product": "Te-131",
+      "gamma_keV": 149.7,
+      "br_max": 0.689,
+      "half_life_s": 1500,
+      "fom": 0.06809524799999998
+    },
+    "Pt": {
+      "target": "Pt-198",
+      "abundance": 0.072,
+      "sigma_th": 3.66,
+      "product": "Pt-199",
+      "gamma_keV": 543.0,
+      "br_max": 0.117,
+      "half_life_s": 1848,
+      "fom": 0.03083184
+    },
+    "Re": {
+      "target": "Re-187",
+      "abundance": 0.626,
+      "sigma_th": 76.4,
+      "product": "Re-188",
+      "gamma_keV": 155.0,
+      "br_max": 0.149,
+      "half_life_s": 61110,
+      "fom": 7.126133600000001
+    },
+    "Os": {
+      "target": "Os-192",
+      "abundance": 0.4078,
+      "sigma_th": 2.0,
+      "product": "Os-193",
+      "gamma_keV": 460.5,
+      "br_max": 0.038,
+      "half_life_s": 108648,
+      "fom": 0.030992799999999997
+    },
+    "Ir": {
+      "target": "Ir-191",
+      "abundance": 0.373,
+      "sigma_th": 954.0,
+      "product": "Ir-192",
+      "gamma_keV": 316.5,
+      "br_max": 0.828,
+      "half_life_s": 6390000.0,
+      "fom": 294.63717599999995
+    },
+    "P": {
+      "target": "P-31",
+      "abundance": 1.0,
+      "sigma_th": 0.172,
+      "product": "P-32",
+      "gamma_keV": 0.0,
+      "br_max": 0.0,
+      "half_life_s": 1230000.0,
+      "fom": 0.0
+    },
+    "S": {
+      "target": "S-34",
+      "abundance": 0.0425,
+      "sigma_th": 0.227,
+      "product": "S-35",
+      "gamma_keV": 0.0,
+      "br_max": 0.0,
+      "half_life_s": 7560000.0,
+      "fom": 0.0
+    },
+    "Si": {
+      "target": "Si-30",
+      "abundance": 0.0308,
+      "sigma_th": 0.107,
+      "product": "Si-31",
+      "gamma_keV": 1266.1,
+      "br_max": 0.0007,
+      "half_life_s": 9432,
+      "fom": 2.30692e-06
+    },
+    "Nd": {
+      "target": "Nd-146",
+      "abundance": 0.1719,
+      "sigma_th": 1.4,
+      "product": "Nd-147",
+      "gamma_keV": 531.0,
+      "br_max": 0.134,
+      "half_life_s": 949363,
+      "fom": 0.03224844
+    },
+    "B": {
+      "target": "B-10",
+      "abundance": 0.199,
+      "sigma_th": 0.5,
+      "product": "B-11",
+      "gamma_keV": 0.0,
+      "br_max": 0.0,
+      "half_life_s": 0.0,
+      "fom": 0.0
+    }
+  },
+  "container_profiles": {
+    "aluminum_foil": {
+      "Al": 0.95,
+      "Fe": 0.15,
+      "Si": 0.1,
+      "Cu": 0.08,
+      "Mn": 0.08
+    },
+    "polyethylene_vial": {
+      "Cl": 0.35,
+      "Na": 0.05
+    },
+    "quartz_ampoule": {
+      "Si": 0.2,
+      "Na": 0.1
+    },
+    "none": {}
+  }
+}

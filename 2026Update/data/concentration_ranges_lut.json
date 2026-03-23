@@ -1,0 +1,1671 @@
+{
+  "fish_tissue": {
+    "Na": {
+      "low_ppm": 486.0,
+      "high_ppm": 25200.0,
+      "typical_ppm": 3431.760069,
+      "n_crms": 3,
+      "sources": [
+        "DORM-4",
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "Mg": {
+      "low_ppm": 212.0,
+      "high_ppm": 5900.0,
+      "typical_ppm": 1118.391702,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "K": {
+      "low_ppm": 1974.0,
+      "high_ppm": 79000.0,
+      "typical_ppm": 13185.517864,
+      "n_crms": 3,
+      "sources": [
+        "DORM-4",
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "Ca": {
+      "low_ppm": 136.0,
+      "high_ppm": 9800.0,
+      "typical_ppm": 1154.469575,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "Fe": {
+      "low_ppm": 1.88,
+      "high_ppm": 5350.0,
+      "typical_ppm": 149.590742,
+      "n_crms": 4,
+      "sources": [
+        "DORM-4",
+        "DOLT-5",
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "Zn": {
+      "low_ppm": 3.52,
+      "high_ppm": 526.5,
+      "typical_ppm": 50.475835,
+      "n_crms": 4,
+      "sources": [
+        "DORM-4",
+        "DOLT-5",
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "Cu": {
+      "low_ppm": 0.44,
+      "high_ppm": 175.0,
+      "typical_ppm": 7.960501,
+      "n_crms": 4,
+      "sources": [
+        "DORM-4",
+        "DOLT-5",
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "Mn": {
+      "low_ppm": 0.116,
+      "high_ppm": 44.35,
+      "typical_ppm": 2.75257,
+      "n_crms": 4,
+      "sources": [
+        "DORM-4",
+        "DOLT-5",
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "As": {
+      "low_ppm": 0.966,
+      "high_ppm": 173.0,
+      "typical_ppm": 10.938951,
+      "n_crms": 4,
+      "sources": [
+        "DORM-4",
+        "DOLT-5",
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "Se": {
+      "low_ppm": 0.556,
+      "high_ppm": 41.5,
+      "typical_ppm": 3.904719,
+      "n_crms": 4,
+      "sources": [
+        "DORM-4",
+        "DOLT-5",
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "Br": {
+      "low_ppm": 3.94,
+      "high_ppm": 115.0,
+      "typical_ppm": 21.286146,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "Rb": {
+      "low_ppm": 0.544,
+      "high_ppm": 24.25,
+      "typical_ppm": 3.632079,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "Sr": {
+      "low_ppm": 0.212,
+      "high_ppm": 147.5,
+      "typical_ppm": 5.822323,
+      "n_crms": 4,
+      "sources": [
+        "DORM-4",
+        "DOLT-5",
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "Cr": {
+      "low_ppm": 0.058,
+      "high_ppm": 9.35,
+      "typical_ppm": 0.734267,
+      "n_crms": 3,
+      "sources": [
+        "DORM-4",
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "Co": {
+      "low_ppm": 0.0048,
+      "high_ppm": 1.35,
+      "typical_ppm": 0.112818,
+      "n_crms": 4,
+      "sources": [
+        "DORM-4",
+        "DOLT-5",
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "Hg": {
+      "low_ppm": 0.0444,
+      "high_ppm": 20.95,
+      "typical_ppm": 0.640031,
+      "n_crms": 4,
+      "sources": [
+        "DORM-4",
+        "DOLT-5",
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "Cs": {
+      "low_ppm": 0.0096,
+      "high_ppm": 0.305,
+      "typical_ppm": 0.054111,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "Sb": {
+      "low_ppm": 0.0016,
+      "high_ppm": 0.075,
+      "typical_ppm": 0.010954,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "Ag": {
+      "low_ppm": 0.003,
+      "high_ppm": 10.25,
+      "typical_ppm": 0.105328,
+      "n_crms": 3,
+      "sources": [
+        "DOLT-5",
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "Mo": {
+      "low_ppm": 0.01,
+      "high_ppm": 0.25,
+      "typical_ppm": 0.05,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-407"
+      ]
+    },
+    "Cd": {
+      "low_ppm": 0.0104,
+      "high_ppm": 72.5,
+      "typical_ppm": 0.456971,
+      "n_crms": 4,
+      "sources": [
+        "DORM-4",
+        "DOLT-5",
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "Ba": {
+      "low_ppm": 0.322,
+      "high_ppm": 8.05,
+      "typical_ppm": 1.61,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-407"
+      ]
+    },
+    "V": {
+      "low_ppm": 0.0052,
+      "high_ppm": 0.7,
+      "typical_ppm": 0.060332,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "Ni": {
+      "low_ppm": 0.022,
+      "high_ppm": 8.55,
+      "typical_ppm": 0.625921,
+      "n_crms": 4,
+      "sources": [
+        "DORM-4",
+        "DOLT-5",
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "Pb": {
+      "low_ppm": 0.008,
+      "high_ppm": 2.08,
+      "typical_ppm": 0.13411,
+      "n_crms": 4,
+      "sources": [
+        "DORM-4",
+        "DOLT-5",
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "Sn": {
+      "low_ppm": 0.0128,
+      "high_ppm": 0.32,
+      "typical_ppm": 0.064,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-407"
+      ]
+    },
+    "La": {
+      "low_ppm": 0.00108,
+      "high_ppm": 0.027,
+      "typical_ppm": 0.0054,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-407"
+      ]
+    },
+    "Sm": {
+      "low_ppm": 0.00018,
+      "high_ppm": 0.0045,
+      "typical_ppm": 0.0009,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-407"
+      ]
+    },
+    "Sc": {
+      "low_ppm": 0.00094,
+      "high_ppm": 0.0235,
+      "typical_ppm": 0.0047,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-407"
+      ]
+    },
+    "Th": {
+      "low_ppm": 0.00026,
+      "high_ppm": 0.0065,
+      "typical_ppm": 0.0013,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-407"
+      ]
+    },
+    "U": {
+      "low_ppm": 0.00194,
+      "high_ppm": 0.0485,
+      "typical_ppm": 0.0097,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-407"
+      ]
+    },
+    "Ce": {
+      "low_ppm": 0.0024,
+      "high_ppm": 0.06,
+      "typical_ppm": 0.012,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-407"
+      ]
+    },
+    "Eu": {
+      "low_ppm": 7.2e-05,
+      "high_ppm": 0.0018,
+      "typical_ppm": 0.00036,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-407"
+      ]
+    },
+    "Au": {
+      "low_ppm": 0.0003,
+      "high_ppm": 0.0075,
+      "typical_ppm": 0.0015,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-407"
+      ]
+    },
+    "I": {
+      "low_ppm": 0.28,
+      "high_ppm": 17.25,
+      "typical_ppm": 2.197726,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "Cl": {
+      "low_ppm": 1060.0,
+      "high_ppm": 48000.0,
+      "typical_ppm": 7133.0218,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "P": {
+      "low_ppm": 1760.0,
+      "high_ppm": 51000.0,
+      "typical_ppm": 9474.175426,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "IAEA-436"
+      ]
+    },
+    "S": {
+      "low_ppm": 1640.0,
+      "high_ppm": 41000.0,
+      "typical_ppm": 8200.0,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-407"
+      ]
+    },
+    "Ir": {
+      "low_ppm": 0.0,
+      "high_ppm": 0.005,
+      "typical_ppm": 1e-05,
+      "n_crms": 0,
+      "sources": [
+        "synthetic_expert_curated"
+      ]
+    },
+    "Os": {
+      "low_ppm": 0.0,
+      "high_ppm": 0.005,
+      "typical_ppm": 1e-05,
+      "n_crms": 0,
+      "sources": [
+        "synthetic_expert_curated"
+      ]
+    },
+    "Pt": {
+      "low_ppm": 0.0,
+      "high_ppm": 0.01,
+      "typical_ppm": 0.0001,
+      "n_crms": 0,
+      "sources": [
+        "synthetic_expert_curated"
+      ]
+    },
+    "Pd": {
+      "low_ppm": 0.0,
+      "high_ppm": 0.05,
+      "typical_ppm": 0.001,
+      "n_crms": 0,
+      "sources": [
+        "synthetic_expert_curated"
+      ]
+    },
+    "Rh": {
+      "low_ppm": 0.0,
+      "high_ppm": 0.01,
+      "typical_ppm": 0.0001,
+      "n_crms": 0,
+      "sources": [
+        "synthetic_expert_curated"
+      ]
+    },
+    "Ru": {
+      "low_ppm": 0.0,
+      "high_ppm": 0.01,
+      "typical_ppm": 0.0001,
+      "n_crms": 0,
+      "sources": [
+        "synthetic_expert_curated"
+      ]
+    },
+    "Hf": {
+      "low_ppm": 0.0,
+      "high_ppm": 0.01,
+      "typical_ppm": 0.0001,
+      "n_crms": 0,
+      "sources": [
+        "synthetic_expert_curated"
+      ]
+    },
+    "Nb": {
+      "low_ppm": 0.0,
+      "high_ppm": 0.05,
+      "typical_ppm": 0.001,
+      "n_crms": 0,
+      "sources": [
+        "synthetic_expert_curated"
+      ]
+    },
+    "Ta": {
+      "low_ppm": 0.0,
+      "high_ppm": 0.01,
+      "typical_ppm": 0.0001,
+      "n_crms": 0,
+      "sources": [
+        "synthetic_expert_curated"
+      ]
+    },
+    "W": {
+      "low_ppm": 0.0,
+      "high_ppm": 0.1,
+      "typical_ppm": 0.001,
+      "n_crms": 0,
+      "sources": [
+        "synthetic_expert_curated"
+      ]
+    },
+    "Re": {
+      "low_ppm": 0.0,
+      "high_ppm": 0.005,
+      "typical_ppm": 1e-05,
+      "n_crms": 0,
+      "sources": [
+        "synthetic_expert_curated"
+      ]
+    },
+    "Ti": {
+      "low_ppm": 0.01,
+      "high_ppm": 5.0,
+      "typical_ppm": 0.2,
+      "n_crms": 0,
+      "sources": [
+        "synthetic_expert_curated"
+      ]
+    },
+    "Te": {
+      "low_ppm": 0.0,
+      "high_ppm": 0.5,
+      "typical_ppm": 0.001,
+      "n_crms": 0,
+      "sources": [
+        "synthetic_expert_curated"
+      ]
+    }
+  },
+  "shellfish": {
+    "Na": {
+      "low_ppm": 486.0,
+      "high_ppm": 17735.0,
+      "typical_ppm": 2935.849111,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Mg": {
+      "low_ppm": 212.0,
+      "high_ppm": 5425.0,
+      "typical_ppm": 1072.427154,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "K": {
+      "low_ppm": 1304.0,
+      "high_ppm": 49350.0,
+      "typical_ppm": 8021.994764,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Ca": {
+      "low_ppm": 167.6,
+      "high_ppm": 9800.0,
+      "typical_ppm": 1281.592759,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Fe": {
+      "low_ppm": 29.2,
+      "high_ppm": 1029.0,
+      "typical_ppm": 173.340128,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Zn": {
+      "low_ppm": 13.42,
+      "high_ppm": 7120.0,
+      "typical_ppm": 309.112277,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Cu": {
+      "low_ppm": 0.656,
+      "high_ppm": 358.0,
+      "typical_ppm": 15.324751,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Mn": {
+      "low_ppm": 0.704,
+      "high_ppm": 92.5,
+      "typical_ppm": 8.069696,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "As": {
+      "low_ppm": 1.53,
+      "high_ppm": 63.0,
+      "typical_ppm": 9.817841,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Se": {
+      "low_ppm": 0.412,
+      "high_ppm": 14.15,
+      "typical_ppm": 2.414498,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Rb": {
+      "low_ppm": 0.544,
+      "high_ppm": 16.3,
+      "typical_ppm": 2.977784,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Sr": {
+      "low_ppm": 1.9,
+      "high_ppm": 52.5,
+      "typical_ppm": 9.987492,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Cr": {
+      "low_ppm": 0.1,
+      "high_ppm": 3.65,
+      "typical_ppm": 0.604152,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Co": {
+      "low_ppm": 0.02,
+      "high_ppm": 1.855,
+      "typical_ppm": 0.192614,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Hg": {
+      "low_ppm": 0.00742,
+      "high_ppm": 1.11,
+      "typical_ppm": 0.090754,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Cd": {
+      "low_ppm": 0.0378,
+      "high_ppm": 12.4,
+      "typical_ppm": 0.684631,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Ag": {
+      "low_ppm": 0.0076,
+      "high_ppm": 3.33,
+      "typical_ppm": 0.159085,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Mo": {
+      "low_ppm": 0.01,
+      "high_ppm": 1.75,
+      "typical_ppm": 0.132288,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Ni": {
+      "low_ppm": 0.12,
+      "high_ppm": 5.2,
+      "typical_ppm": 0.789937,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Pb": {
+      "low_ppm": 0.024,
+      "high_ppm": 1.54,
+      "typical_ppm": 0.19225,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "V": {
+      "low_ppm": 0.028,
+      "high_ppm": 2.885,
+      "typical_ppm": 0.284218,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Sn": {
+      "low_ppm": 0.0124,
+      "high_ppm": 0.32,
+      "typical_ppm": 0.062992,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "La": {
+      "low_ppm": 0.00108,
+      "high_ppm": 1.46,
+      "typical_ppm": 0.039709,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Th": {
+      "low_ppm": 0.00026,
+      "high_ppm": 0.32,
+      "typical_ppm": 0.009121,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "U": {
+      "low_ppm": 0.00194,
+      "high_ppm": 1.275,
+      "typical_ppm": 0.049734,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Cl": {
+      "low_ppm": 1060.0,
+      "high_ppm": 41000.0,
+      "typical_ppm": 6592.41989,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "P": {
+      "low_ppm": 1172.0,
+      "high_ppm": 44000.0,
+      "typical_ppm": 7181.086269,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "S": {
+      "low_ppm": 1556.0,
+      "high_ppm": 41000.0,
+      "typical_ppm": 7987.239824,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Sb": {
+      "low_ppm": 0.0022,
+      "high_ppm": 0.075,
+      "typical_ppm": 0.012845,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Ba": {
+      "low_ppm": 0.322,
+      "high_ppm": 43.0,
+      "typical_ppm": 3.721021,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Ce": {
+      "low_ppm": 0.0024,
+      "high_ppm": 2.8,
+      "typical_ppm": 0.081976,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Sm": {
+      "low_ppm": 0.00018,
+      "high_ppm": 0.28,
+      "typical_ppm": 0.007099,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Sc": {
+      "low_ppm": 0.00094,
+      "high_ppm": 0.06,
+      "typical_ppm": 0.00751,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Eu": {
+      "low_ppm": 7.2e-05,
+      "high_ppm": 0.06,
+      "typical_ppm": 0.002078,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "I": {
+      "low_ppm": 0.69,
+      "high_ppm": 22.3,
+      "typical_ppm": 3.922627,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Cs": {
+      "low_ppm": 0.0088,
+      "high_ppm": 0.305,
+      "typical_ppm": 0.051807,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Br": {
+      "low_ppm": 4.6,
+      "high_ppm": 259.0,
+      "typical_ppm": 34.516663,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    },
+    "Au": {
+      "low_ppm": 4e-05,
+      "high_ppm": 0.0075,
+      "typical_ppm": 0.000548,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-407",
+        "NIST-1566b"
+      ]
+    }
+  },
+  "plant_tissue": {
+    "Na": {
+      "low_ppm": 4.8,
+      "high_ppm": 122.0,
+      "typical_ppm": 24.199174,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "Mg": {
+      "low_ppm": 542.0,
+      "high_ppm": 21600.0,
+      "typical_ppm": 3421.578583,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "K": {
+      "low_ppm": 3220.0,
+      "high_ppm": 121500.0,
+      "typical_ppm": 19779.534878,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "Ca": {
+      "low_ppm": 3052.0,
+      "high_ppm": 78000.0,
+      "typical_ppm": 15429.063484,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "Fe": {
+      "low_ppm": 16.6,
+      "high_ppm": 1090.0,
+      "typical_ppm": 134.51394,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "Zn": {
+      "low_ppm": 2.5,
+      "high_ppm": 89.5,
+      "typical_ppm": 14.958275,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "Cu": {
+      "low_ppm": 0.74,
+      "high_ppm": 28.2,
+      "typical_ppm": 4.568151,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "Mn": {
+      "low_ppm": 10.8,
+      "high_ppm": 490.0,
+      "typical_ppm": 72.746134,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "As": {
+      "low_ppm": 0.0076,
+      "high_ppm": 0.3,
+      "typical_ppm": 0.047749,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "Se": {
+      "low_ppm": 0.01,
+      "high_ppm": 0.6,
+      "typical_ppm": 0.07746,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "Rb": {
+      "low_ppm": 2.04,
+      "high_ppm": 98.5,
+      "typical_ppm": 14.175331,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "Sr": {
+      "low_ppm": 5.0,
+      "high_ppm": 265.0,
+      "typical_ppm": 36.400549,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "Cr": {
+      "low_ppm": 0.06,
+      "high_ppm": 5.0,
+      "typical_ppm": 0.547723,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "Ni": {
+      "low_ppm": 0.138,
+      "high_ppm": 4.55,
+      "typical_ppm": 0.792401,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "Pb": {
+      "low_ppm": 0.094,
+      "high_ppm": 4.35,
+      "typical_ppm": 0.639453,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "Ba": {
+      "low_ppm": 9.8,
+      "high_ppm": 620.0,
+      "typical_ppm": 77.948701,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "Cl": {
+      "low_ppm": 72.0,
+      "high_ppm": 2895.0,
+      "typical_ppm": 456.552297,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "P": {
+      "low_ppm": 274.0,
+      "high_ppm": 7950.0,
+      "typical_ppm": 1475.906501,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "S": {
+      "low_ppm": 240.0,
+      "high_ppm": 9000.0,
+      "typical_ppm": 1469.693846,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "Mo": {
+      "low_ppm": 0.012,
+      "high_ppm": 0.47,
+      "typical_ppm": 0.0751,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "La": {
+      "low_ppm": 1.88,
+      "high_ppm": 102.5,
+      "typical_ppm": 13.881643,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "Ce": {
+      "low_ppm": 0.6,
+      "high_ppm": 50.0,
+      "typical_ppm": 5.477226,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "Sc": {
+      "low_ppm": 0.006,
+      "high_ppm": 0.195,
+      "typical_ppm": 0.034205,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "V": {
+      "low_ppm": 0.052,
+      "high_ppm": 1.85,
+      "typical_ppm": 0.310161,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "Th": {
+      "low_ppm": 0.006,
+      "high_ppm": 0.25,
+      "typical_ppm": 0.03873,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "U": {
+      "low_ppm": 0.0012,
+      "high_ppm": 0.075,
+      "typical_ppm": 0.009487,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "Co": {
+      "low_ppm": 0.014,
+      "high_ppm": 0.45,
+      "typical_ppm": 0.079373,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "Cd": {
+      "low_ppm": 0.0026,
+      "high_ppm": 0.13,
+      "typical_ppm": 0.018385,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "Hg": {
+      "low_ppm": 0.0062,
+      "high_ppm": 0.22,
+      "typical_ppm": 0.036932,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    },
+    "Ag": {
+      "low_ppm": 0.006,
+      "high_ppm": 0.15,
+      "typical_ppm": 0.03,
+      "n_crms": 1,
+      "sources": [
+        "NIST-1547"
+      ]
+    },
+    "Sb": {
+      "low_ppm": 0.0026,
+      "high_ppm": 0.1,
+      "typical_ppm": 0.016125,
+      "n_crms": 2,
+      "sources": [
+        "NIST-1547",
+        "NIST-1515"
+      ]
+    }
+  },
+  "soil_sediment": {
+    "Na": {
+      "low_ppm": 480.0,
+      "high_ppm": 57000.0,
+      "typical_ppm": 5230.678732,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Mg": {
+      "low_ppm": 2260.0,
+      "high_ppm": 75500.0,
+      "typical_ppm": 13062.541866,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Al": {
+      "low_ppm": 9400.0,
+      "high_ppm": 368000.0,
+      "typical_ppm": 58814.964082,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Si": {
+      "low_ppm": 36000.0,
+      "high_ppm": 900000.0,
+      "typical_ppm": 180000.0,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-Soil-7"
+      ]
+    },
+    "K": {
+      "low_ppm": 2420.0,
+      "high_ppm": 102500.0,
+      "typical_ppm": 15749.60317,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Ca": {
+      "low_ppm": 3780.0,
+      "high_ppm": 815000.0,
+      "typical_ppm": 55504.053906,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Ti": {
+      "low_ppm": 600.0,
+      "high_ppm": 17100.0,
+      "typical_ppm": 3203.123476,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Fe": {
+      "low_ppm": 5140.0,
+      "high_ppm": 168000.0,
+      "typical_ppm": 29385.710813,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Mn": {
+      "low_ppm": 105.8,
+      "high_ppm": 3155.0,
+      "typical_ppm": 577.753408,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Zn": {
+      "low_ppm": 20.6,
+      "high_ppm": 520.0,
+      "typical_ppm": 103.498792,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Cu": {
+      "low_ppm": 2.2,
+      "high_ppm": 169.5,
+      "typical_ppm": 19.310619,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Cr": {
+      "low_ppm": 12.0,
+      "high_ppm": 650.0,
+      "typical_ppm": 88.317609,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Co": {
+      "low_ppm": 1.78,
+      "high_ppm": 64.0,
+      "typical_ppm": 10.673331,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Ni": {
+      "low_ppm": 5.2,
+      "high_ppm": 425.0,
+      "typical_ppm": 47.010637,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "As": {
+      "low_ppm": 2.1,
+      "high_ppm": 67.0,
+      "typical_ppm": 11.861703,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Rb": {
+      "low_ppm": 10.2,
+      "high_ppm": 490.0,
+      "typical_ppm": 70.696535,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Sr": {
+      "low_ppm": 21.6,
+      "high_ppm": 1195.0,
+      "typical_ppm": 160.661134,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Zr": {
+      "low_ppm": 37.0,
+      "high_ppm": 925.0,
+      "typical_ppm": 185.0,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-Soil-7"
+      ]
+    },
+    "Ba": {
+      "low_ppm": 31.8,
+      "high_ppm": 4895.0,
+      "typical_ppm": 394.538971,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "La": {
+      "low_ppm": 4.6,
+      "high_ppm": 140.0,
+      "typical_ppm": 25.377155,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Ce": {
+      "low_ppm": 8.6,
+      "high_ppm": 305.0,
+      "typical_ppm": 51.215232,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Nd": {
+      "low_ppm": 6.0,
+      "high_ppm": 150.0,
+      "typical_ppm": 30.0,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-Soil-7"
+      ]
+    },
+    "Sm": {
+      "low_ppm": 0.84,
+      "high_ppm": 25.5,
+      "typical_ppm": 4.628175,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Eu": {
+      "low_ppm": 0.19,
+      "high_ppm": 5.0,
+      "typical_ppm": 0.974679,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Tb": {
+      "low_ppm": 0.12,
+      "high_ppm": 3.0,
+      "typical_ppm": 0.6,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-Soil-7"
+      ]
+    },
+    "Yb": {
+      "low_ppm": 0.48,
+      "high_ppm": 12.0,
+      "typical_ppm": 2.4,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-Soil-7"
+      ]
+    },
+    "Lu": {
+      "low_ppm": 0.06,
+      "high_ppm": 1.5,
+      "typical_ppm": 0.3,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-Soil-7"
+      ]
+    },
+    "Hf": {
+      "low_ppm": 0.78,
+      "high_ppm": 25.5,
+      "typical_ppm": 4.459821,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Ta": {
+      "low_ppm": 0.14,
+      "high_ppm": 4.0,
+      "typical_ppm": 0.748331,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Th": {
+      "low_ppm": 1.64,
+      "high_ppm": 55.0,
+      "typical_ppm": 9.497368,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "U": {
+      "low_ppm": 0.52,
+      "high_ppm": 15.75,
+      "typical_ppm": 2.861818,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Sc": {
+      "low_ppm": 1.66,
+      "high_ppm": 60.0,
+      "typical_ppm": 9.97998,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "V": {
+      "low_ppm": 13.2,
+      "high_ppm": 550.0,
+      "typical_ppm": 85.205634,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Cs": {
+      "low_ppm": 1.0,
+      "high_ppm": 27.0,
+      "typical_ppm": 5.196152,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Sb": {
+      "low_ppm": 0.31,
+      "high_ppm": 8.5,
+      "typical_ppm": 1.623268,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Se": {
+      "low_ppm": 0.08,
+      "high_ppm": 7.85,
+      "typical_ppm": 0.792465,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Br": {
+      "low_ppm": 0.6,
+      "high_ppm": 15.0,
+      "typical_ppm": 3.0,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-Soil-7"
+      ]
+    },
+    "Pb": {
+      "low_ppm": 3.46,
+      "high_ppm": 300.0,
+      "typical_ppm": 32.218007,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Cd": {
+      "low_ppm": 0.0742,
+      "high_ppm": 6.5,
+      "typical_ppm": 0.694478,
+      "n_crms": 2,
+      "sources": [
+        "IAEA-Soil-7",
+        "NIST-2709a"
+      ]
+    },
+    "Hg": {
+      "low_ppm": 0.008,
+      "high_ppm": 0.2,
+      "typical_ppm": 0.04,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-Soil-7"
+      ]
+    },
+    "Ag": {
+      "low_ppm": 0.06,
+      "high_ppm": 1.5,
+      "typical_ppm": 0.3,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-Soil-7"
+      ]
+    },
+    "Mo": {
+      "low_ppm": 0.34,
+      "high_ppm": 8.5,
+      "typical_ppm": 1.7,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-Soil-7"
+      ]
+    },
+    "Sn": {
+      "low_ppm": 0.74,
+      "high_ppm": 18.5,
+      "typical_ppm": 3.7,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-Soil-7"
+      ]
+    },
+    "W": {
+      "low_ppm": 0.2,
+      "high_ppm": 5.0,
+      "typical_ppm": 1.0,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-Soil-7"
+      ]
+    },
+    "Cl": {
+      "low_ppm": 19.0,
+      "high_ppm": 475.0,
+      "typical_ppm": 95.0,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-Soil-7"
+      ]
+    },
+    "P": {
+      "low_ppm": 92.0,
+      "high_ppm": 2300.0,
+      "typical_ppm": 460.0,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-Soil-7"
+      ]
+    },
+    "S": {
+      "low_ppm": 194.0,
+      "high_ppm": 4850.0,
+      "typical_ppm": 970.0,
+      "n_crms": 1,
+      "sources": [
+        "IAEA-Soil-7"
+      ]
+    }
+  },
+  "none": {},
+  "water_filtered": {},
+  "air_filter": {},
+  "reactor_material": {}
+}

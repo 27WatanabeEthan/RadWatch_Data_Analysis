@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-03-08T06:54:04+00:00",
+  "generator": "generate_decay_chain_lut.py",
+  "data_source": "IAEA LiveChart API (ENSDF)",
+  "api_url": "https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=all",
+  "n_nuclides": 3386,
+  "n_stable": 422,
+  "n_radioactive": 2964,
+  "n_decay_edges": 4900,
+  "n_with_abundance": 288,
+  "n_background": 54,
+  "background_chains": [
+    "Cs137",
+    "K40",
+    "Th232",
+    "U235",
+    "U238"
+  ],
+  "replaces": [
+    "decay_lut.py (120 hardcoded IT/beta entries)",
+    "metastableLUT.json (47 entries, was already unused)",
+    "background_isotopes.json (24 background names)",
+    "natural_abundance.json (~410 isotopic abundances)"
+  ],
+  "verification": {
+    "status": "unverified",
+    "verified_by": "",
+    "verified_date": "",
+    "notes": ""
+  }
+}

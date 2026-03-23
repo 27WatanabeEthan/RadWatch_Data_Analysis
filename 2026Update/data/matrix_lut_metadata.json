@@ -1,0 +1,98 @@
+{
+  "generated_at": "2026-03-08T06:54:04+00:00",
+  "generator": "generate_matrix_luts.py",
+  "matrix_types": [
+    "fish_tissue",
+    "shellfish",
+    "plant_tissue",
+    "soil_sediment"
+  ],
+  "crm_sources": {
+    "fish_tissue": [
+      "IAEA-407",
+      "IAEA-436",
+      "DORM-4",
+      "DOLT-5"
+    ],
+    "shellfish": [
+      "NIST-1566b",
+      "IAEA-407"
+    ],
+    "plant_tissue": [
+      "NIST-1547",
+      "NIST-1515"
+    ],
+    "soil_sediment": [
+      "IAEA-Soil-7",
+      "NIST-2709a"
+    ]
+  },
+  "naa_sensitivity_elements": [
+    "Ag",
+    "Al",
+    "As",
+    "Au",
+    "B",
+    "Ba",
+    "Br",
+    "Ca",
+    "Cd",
+    "Ce",
+    "Cl",
+    "Co",
+    "Cr",
+    "Cs",
+    "Cu",
+    "Eu",
+    "Fe",
+    "Hf",
+    "Hg",
+    "I",
+    "Ir",
+    "K",
+    "La",
+    "Lu",
+    "Mg",
+    "Mn",
+    "Mo",
+    "Na",
+    "Nb",
+    "Nd",
+    "Ni",
+    "Os",
+    "P",
+    "Pd",
+    "Pt",
+    "Rb",
+    "Re",
+    "Rh",
+    "Ru",
+    "S",
+    "Sb",
+    "Sc",
+    "Se",
+    "Si",
+    "Sm",
+    "Sn",
+    "Sr",
+    "Ta",
+    "Tb",
+    "Te",
+    "Th",
+    "Ti",
+    "U",
+    "V",
+    "W",
+    "Yb",
+    "Zn",
+    "Zr"
+  ],
+  "notes": [
+    "Concentration ranges derived from certified reference materials.",
+    "Matrix priors computed as sigmoid(log10(conc) - log10(DL)).",
+    "Noble gases hard-set to 0.00 (physically impossible in solid).",
+    "Pure beta emitters (P, S, Si, B) set to 0.02-0.10 (no gamma).",
+    "Detection limits are proxy values for scoring, not reporting.",
+    "padding_factor=5 used for concentration range expansion."
+  ]
+}

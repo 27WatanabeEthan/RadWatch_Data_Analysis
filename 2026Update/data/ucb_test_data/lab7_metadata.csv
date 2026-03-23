@@ -1,0 +1,4 @@
+sample_id,sample_label,mass_g,mass_unc_g,matrix_type,livetime_s,realtime_s,n_channels,irr_date,irr_duration_s,flux_total,assay_date,assay_auth,acquisition_datetime,source_file
+lab7_sample1,Sample 1,0.219,0.001,metal_alloy,1000,1048,4094,2020-11-10,30,4.6e12,2024-04-02,72403/72404,2020-11-12 12:36:58,EXP7_DATA.xlsx
+lab7_sample2,Sample 2,0.475,0.005,metal_alloy,1000,1086,4094,2020-11-10,30,4.6e12,2024-04-09,72430/72431,2020-11-12 12:18:21,EXP7_DATA.xlsx
+lab7_background,Background,,,background,7200,7237,4094,,,,,2020-11-12 14:23:34,EXP7_DATA.xlsx

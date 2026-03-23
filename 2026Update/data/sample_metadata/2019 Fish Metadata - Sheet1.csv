@@ -1,0 +1,11 @@
+Fish Species,Sample Number,Purchase Date,Cook Date,Purchase Location,Wet Weight (g),Dry Weight (g),Set Aside Weight (g),NAA Sample Weight (g),Weight Uncertainties (±g),Gamma Spectra Taken?,% Volume
+Petrale Sole,UCB1901,4/7/18,7/12/19,,519.9,86.7,1.1,1,0.1,X,0.25915314
+Halibut,UCB1902,7/20/19,7/26/19,Tokyo Fish Market,468.2,88,1.9,1.1,0.1,X,0.19993633
+Tilapia,UCB1903,7/20/19,7/30/19,Tokyo Fish Market,446.3,88.2,1.9,1,0.1,X,0.27793696
+Rockfish,UCB1904,7/20/19,7/31/19,Monterey Fish Market,1104.2,193.2,2.8,1.1,0.1,X,0.54770243
+Rock Cod,UCB1905,7/20/19,8/7/19,Tokyo Fish Market,488.5,85.9,1.1,1,0.1,X,0.19600976
+Catfish,UCB1906,7/20/19,8/13/19,Tokyo Fish Market,927.1,177.8,1.1,1,0.1,X,0.46619972
+Petrale Sole,UCB1907,7/20/19,8/30/19,Tokyo Fish Market,492.4,79.7,1.7,1.1,0.1,X,0.2171283
+Wild King Salmon,UCB1908,7/20/19,9/13/19,Monterey Fish Market,---,115.1,1.4,1,0.1,X,0.244402
+Swordfish,UCB1909,9/14/19,9/20/19,Tokyo Fish Market,997.5,276.1,1.2,0.9,0.1,X,0.55396371
+Oyster,UCB1910,9/27/19,10/4/19,Tokyo Fish Market,317.1,10.7,---,1,0.1,X,0.03703704

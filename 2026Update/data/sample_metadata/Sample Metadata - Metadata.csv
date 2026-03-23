@@ -1,0 +1,104 @@
+S5,LBNL ID#,Type of Sample,Date Harvested,Location Harvested,Market or source,Date in (purchase),Wet Weight (g),Dry Weight (g),Date Prepared,Date Meausured,Live Time,Geometry ,present location,Notes
+UCB000,30032S,Dungeness Crab,11/15/2013,"Bay Area Coast, CA",,11/18/2013,716.7,360.4,12/9/2013,12/17/2013,177600,S6MBAN,1110C freeze,"From Lauren. ""wet"" weight is ""cooked"" weight"
+UCB001,30105S,"Red Salmon, AK",7/2011,"Kenai River, AK",,,370.9,189.7,1/2/2014,1/7/2014,154200,S5MBAN,1110C freeze,"1 fillet, from Chris Flynn"
+UCB002,30115S,"Red Salmon, AK",7/2012,"Kenai River, AK",,,629.8,261.3,1/3/2014,1/9/2014,,,1110C freeze,"2 fillet, from Chris Flynn"
+UCB003,30150S,"Red Salmon, AK",7/2013,"Kenai River, AK",,,771.6,427.0,1/9/2014,1/17/2014,,,bldg 72 freeze,"2 fillet, from Chris Flynn"
+UCB004,,"Sand 1.1, CA",1/12/2014,"Miramar, CA",,,,,,,,,,
+UCB005,,"Tuna, HI",1/27/2014,Hawaiian Coast,,2/3/2014,929.9,543.9,2/26/2014,3/11/2014,327525,S6MBAN,1110C freeze, 3+/- days on date Harvested
+UCB006,,Banana's,,unknown,,2/3/2014,,939.8,3/31/2014,4/2/2014,94327,S6MBAN,1110C freeze,
+UCB007,,Brazil Nuts,,unknown,,2/3/2014,899.6,898.7,3/4/2014,3/15/2014,161643,S6MBF,1110C freeze,wet weight=uncrushed        dry weight=crushed
+UCB008,,Soil,,Treasure Is. Loc 000,,~3/20/2014,,"2,650.0",4/3/2014,4/3/2014,77867,S6MBF,Bagged 1110C,Too heavy for more precise scale. Used IKEA scale
+UCB009,,Soil,,Treasure Is. Loc 001,,~3/20/2014,,"1,071.7",4/18/2014,4/18/2014,80000,S6MBF,Bagged 1110C,
+UCB010,,Soil,,Treasure Is. Loc 002,,~3/20/2014,,"2,600.0",4/22/2014,4/22/2014,77809,S6MBF,Bagged 1110C,Too heavy for more precise scale. Used IKEA scale
+UCB011,,Soil,,Treasure Is. Loc 003,,~3/20/2014,,,,,,,,Missing
+UCB012,,Soil,,Treasure Is. Loc 004,,~3/20/2014,,,,,,,,Missing
+UCB013,,Soil,,Treasure Is. Loc 005,,~3/20/2014,,,,,,,,Missing
+UCB014,,Soil,,Treasure Is. Loc 006,,~3/20/2014,,"1,900.0",4/23/2014,4/23/2014,80000,S6MBF,Bagged 1110C,Too heavy for precise scale. Used IKEA scale.
+UCB015,,Soil,,Treasure Is. Loc 007,,~3/20/2014,,,,,,,,Missing
+UCB016,,Soil,,Treasure Is. Loc 008,,~3/20/2014,,"3,000.0",4/24/2014,4/24/2014,80000,S6MBF,Bagged 1110C,Too heavy for precise scale. Used IKEA scale.
+UCB017,,Soil,,Treasure Is. Loc 009,,~3/20/2014,,"2,030.0",4/16/2014,4/17/2014,83521,S6MBF,Bagged 1110C,Too heavy for precise scale. Used IKEA scale.
+UCB018,,Soil,,Treasure Is. Loc 010,,~3/20/2014,,"2,380.0",4/25/2014,4/25/2014,80000,S6MBF,Bagged 1110C,Too heavy for precise scale. Used IKEA scale.
+UCB019,,Soil,,Treasure Is. Loc 011,,~3/20/2014,,"1,710.3",4/28/2014,4/28/2014,75059,S6MBF,Bagged 1110C,
+UCB020,,Soil,,Treasure Is. Loc 012,,~3/20/2014,,"2,100.0",4/29/2014,4/29/2014,77901,S6MBF,Bagged 1110C,Too heavy for precise scale. Used IKEA scale.
+UCB021,,Zeolite,,,,5/16/2014,,630.3,5/19/2014,5/19/2014,80000,S5MBF,Bagged 1110C,
+UCB022,,Seawater,4/6/2014,"Hanalei Bay, Kauia",,5/16/2014,,969.8,5/22/2014,5/22/2014,80000,S5MBF,Bottled 1110C,dry wieght' is not dry. the sample is liquid
+UCB023,,Hail,3/18/2011,"Berkeley, CA",,5/16/2014,,955.2,5/23/2014,5/23/2014,80000,S5MBF,Bottled 1110C,dry wieght' is not dry. the sample is liquid
+UCB024,,Coal (fly ash?),9/2013,,,5/16/2014,,524.7,5/20/2014,5/20/2014,80000,S5MBF,Bag 1110C,
+UCB025,,Coal (pre firing?),9/2013,,,5/16/2014,,604.6,5/21/2014,5/21/2014,80000,S5MBF,Box 1110C,
+UCB026,,Sanddab,6/11/2014,Bay Area Coast,,6/12/2014,,234.5,6/13/2014,6/17/2014,80000,S5MBF,trashed,*doesn't quite fill S5. Only qualitative
+UCB027,,Sea Salt,6/14/2014,Stinson Beach,,6/16/2014,,112.4,6/17/2014,6/21/2014,80000,Petri,1110C freeze,
+UCB028,,Petrale Sole,6/17/2014,Bay Area Coast,,6/19/2014,1100,447.6,6/23/2014,6/24/2014,80000,S5MBF,trashed,
+UCB029,,Black Cod,6/24/2014,Bay Area Coast,,6/26/2014,1028.7,195.4,6/26/2014,6/26/2014,80000,S5MBF,trashed,"*doesn't quite fill S5. Again, qualtiative"
+UCB030,,Black Cod,7/1/2014,Bay Area Coast,,7/3/2014,,257.3,7/7/2014,7/8/2014,80000,S5MBF,trashed,*doesn't quite fill S5. Spilled sample on floor.
+UCB031,,Black Cod,7/8/2014,Bay Area Coast,,7/10/2014,,176.3,7/15/2014,7/17/2014,80000,S5MBAN,trashed,
+UCB032,,Sand,6/7/2012,"Palo Alto, CA",,7/15/2014,,"1,475.0",7/15/2014,7/15/2014,80000,S5MBF,trashed,found this and decided to run it.
+UCB033,,Black Cod,7/15/2014,Bay Area Coast,,7/17/2014,,284.3,7/18/2014,7/21/2014,80000,S5MBF,1110C freeze,
+UCB034,,Pacific Cod,7/22/2014,Bay Area Coast,,7/24/2014,,303,7/25/2014,7/25/2014,80000,S5MBAN,1110C freeze,
+UCB035,,Petrale Sole,8/19/2014,Bay Area Coast,,8/21/2014,,370.6,8/22/2014,8/22/2014,80000,S5MBF,1110Cfreeze,
+UCB036,,Black Cod,8/26/2014,Bay Area Coast,,8/28/2014,,,8/29/2014,9/3/2014,80000,S5MBAN,1110C freeze,
+UCB037,,Seawater,9/10/2014,Ocean Beach,,,,,9/20/2014,9/24/2014,80000,S6MBF,,
+UCB038,,Seaweed,unknown,Unknown,,,,367.5,10/1/2014,10/3/2014,80000,S6MBF,,"*not doing analysis on this, accidentally ran wrong sample"
+UCB039,,Petrale Sole,9/26/2014,Bay Area Coast,,9/28/2014,,476.7,10/5/2014,10/7/2014,80000,S5MBF,,
+UCB040,,Petrale Sole,10/2/2014,Bay Area Coast,,10/4/2014,,368.4,10/16/2014,10/17/2014,80000,S5MBF,,
+UCB041,,Petrale Sole,10/9/2014,Bay Area Coast,,10/11/2014,,340.6,12/15/2014,,,,,
+UCB042,,Petrale Sole,10/16/2014,Bay Area Coast,,10/18/2014,,466.8,12/15/2014,12/15/2014,78146,S5MBF,,
+UCB043,,Albacore Tuna,10/23/2014,,,10/25/2015,,482.1,12/15/2014,,,,,
+UCB044,,Black Cod,11/8/2013,Bay Area Coast,,11/8/2014,,373.1,12/15/2014,1/20/2015,,,,
+UCB045,,Kombu Seaweed,5/18/2014,Fort Bragg,,6/1/2014,,213.7,11/22/2014,11/24/2014,100000,S6MBF,,Rising Tide Samples
+UCB046,,Nori,4/18/2014,Fort Bragg,,6/1/2014,,83.5,11/30/2014,12/1/2014,100000,S6MBF,,Rising Tide Samples
+UCB047,,Sea Palm,5/15/2014,Fort Bragg,,6/1/2014,,179,11/30/2014,12/2/2014,90030,S6MBF,,Rising Tide Samples
+UCB048,,Wakame,5/16/2014,Greenwood Cove,,6/1/2014,,205.7,11/30/2014,12/3/2014,82641,S6MBF,,Rising Tide Samples
+UCB049,,Petrale Sole,12/11/2014,Bay Area Coast,,12/13/2014,,486.3,12/15/2014,1/22/2015,80000,S5MBF,,
+UCB050,,Steel,,,,,,,1/22/2015,1/22/2015,80000,Petri,,Hosemans Group's sword steel sample no analysis
+UCB051,,Pacific Cod,2/10/2015,Bay Area Coast,,2/12/2015,,331.8,2/22/2015,2/23/2015,80000,S5MBF,,
+UCB052,,Rain Water,12/19/2015,Berkeley,,12/20/2015,13980,2014,2/20/2015,2/24/2015,80000,S6MBF,,"collected during rainstorms from 12/11-19/15, total mass collected: 13.98kg, filtered mass: 11.73kg, dried to: 2.014kg"
+UCB053,,Pacific Cod,2/25/2015,Bay Area Coast,,2/28/2015,,297,3/3/2015,3/4/2015,80000,S5MBF,,
+UCB054,,Pacific Cod,3/5/2015,Bay Area Coast,,3/5/2015,,213.3,3/9/2015,3/9/2015,80000,S5MBF,,
+UCB055,,Cigarettes,,n/a,,,,150,3/13/2015,3/13/2015,80000,S5MBF,,
+UCB056,,Pacific Cod,4/2/2015,Bay Area Coast,,4/4/2015,,332.8,4/13/2015,4/15/2015,80000,S5MBF,,
+UCB057,,Pacific Cod,4/9/2015,Bay Area Coast,,4/11/2015,,407.6,4/13/2015,4/17/2015,80000,S5MBF,,
+UCB058,,Pacific Cod,4/30/2015,Bay Area Coast,,5/2/2015,,216.8,5/3/2015,5/15/2015,80000,S5MBF,,
+UCB059,,Petrale Sole,5/21/2015,Bay Area Coast,,5/21/2015,,352.3,5/23/2015,5/23/2015,80000,S5MBF,,
+UCB060,,Halibut,6/6/2015,Bay Area Coast,,6/6/2015,,188.7,6/8/2015,6/8/2015,80000,S5MBF,,
+UCB061,,Wild King Salmon,6/13/2015,Bay Area Coast,,6/13/2015,,303.2,6/14/2015,6/14/2015,80000,S5MBF,,
+UCB062,,Pacific Cod,6/20/2015,Bay Area Coast,,6/20/2015,,364.6,6/23/2015,6/24/2015,80000,S6MBF,,
+UCB063,,Petrale Sole,7/18/2015,Bay Area Coast,,7/18/2015,,299.3,7/28/2015,7/28/2015,80000,S6MBF,,
+UCB064,,Wild King Salmon,8/1/2015,Bay Area Coast,,8/1/2015,,251.9,8/9/2015,8/9/2015,80000,S5MBF,,
+UCB065,,Halibut,8/8/2015,Bay Area Coast,,8/8/2015,,383.7,11/20/2015,11/20/2015,80000,S5MBF,,
+UCB066,,Halibut,5/28/2016,Bay Area Coast,,5/28/2016,,228.3,5/28/2016,5/28/2016,86400,S5MBF,,
+UCB067,,Halibut,6/6/16,Bay Area Coast,,6/6/16,,186.4,6/6/16,6/6/2016,86400,S5MBF,,
+UCB068,,Swordfish,6/10/2016,Bay Area Coast,,6/10/16,,340.4,6/10/2016,6/20/2016,86400,S5MBF,,
+UCB069,,Shrimp,6/10/16,Bay Area Coast,,6/10/16,,207.2,6/21/2016,6/21/2016,86400,S5MBF,,Peeled shrimp and accidentally rinsed peeled shrimp.
+UCB070,,Salmon,6/22/16,Bay Area Coast,,6/22/16,,,6/22/16,6/23/16,86400,S5MBF,,
+UCB071,,skatewing,6/22/16,Bay Area Coast,,6/22/16,,211.3,6/23/16,11/20/16,,S5MBF,,Peeled shrimp without rinsing peeled shrimp.
+UCB072,,Squid,11/21/16,Bay Area Coast,,,,117.7,11/22/16,11/22/16,86400,S5MBF,,
+UCB073,,Yellowtail,11/23/16,Bay Area Coast,,,,231.7,11/23/16,11/23/16,86400,S5MBF,,
+UCB074,,Rock Cod,11/24/16,Bay Area Coast,,,,180.6,11/25/16,11/25/16,80000,S5MBF,,
+UCB075,,Sturgeon,11/26/16,Bay Area Coast,,,,291.3,11/26/16,11/26/16,80000,S5MBF,,
+UCB076,,Branzino,11/27/16,Bay Area Coast,,,,275.3,11/27/16,11/27/16,86400,S5MBF,,
+UCB077,,Catfish,11/28/16,Bay Area Coast,,,,239.1,11/28/16,11/28/16,86400,S5MBF,,
+UCB078,,Rock Cod,11/29/16,Bay Area Coast,,,,167.6,11/29/16,11/29/16,86400,S5MBF,,
+UCB079,,Rock Cod,11/30/16,Bay Area Coast,,,,152.2,12/2/16,12/2/16,86400,S5MBF,,
+UCB080,,Rock Cod,12/3/16,Bay Area Coast,,,,200.4,12/3/16,,86400,S5MBF,,
+UCB081,,Bacon,,,,,,,12/4/16,12/4/16,86400,S5MBF,,
+UCB082,,Rock Cod,12/5/16,Bay Area Coast,,,,161.9,12/7/16,12/7/16,86400,S5MBF,,
+UCB083,,Chicken,,,,,,,12/11/16,12/11/16,86400,S5MBF,,
+UCB084,,Tilapia,12/18/16,Bay Area Coast,,,,221.7,12/18/16,12/18/16,86400,S5MBF,,
+UCB085,,Butterfish,12/19/2016,Bay Area Coast,,,,275.7,12/19/16,12/19/16,86400,S5MBF,,
+UCB086,,Pork,,,,,,,12/20/16,12/20/16,86400,S5MBF,,
+UCB087,,Wild King Salmon,12/10/16,local,Tokyo Fish Market,12/10/16,1755,440,1/19/17,1/29/17,216000,S5MBF,,Measured three times
+UCB088,,Wild King Salmon,1/24/17,local,Tokyo Fish Market,1/24/17,,,,1/24/17,86400,S5MBF,,
+UCB089,,Wild King Salmon,1/24/17,local,Tokyo Fish Market,1/24/17,,,,1/26/17,86400,S5MBF,,
+UCB090,,Swordfish Cubes,12/10/17,,,,,,,2/1/17,86400,S5MBF,,
+UCB091,,,,,,,,,,,,,,
+UCB092,,Smoked King Salmon,1/31/17,Alaska,Monterrey Fish Market,1/31/17,508.2,206.7,2/3/17,2/3/2017,172800,S5MBF,,
+UCB093,,Swordfish Steak,12/10/16,Hawaii,Tokyo Fish Market,12/10/17,601,157.8,2/6/17,2/6/17,86400,S5MBF,,
+UCB094,,Rockfish,1/31/17,local,Monterrey Fish Market,1/31/17,546.6,108.2,2/8/17,2/8/17,172800,S5MBF,,
+UCB095,,Steelhead,1/31/17,Washington,Monterrey Fish Market,1/31/2017,404.4,99.4,2/9/17,2/9/17,86400,S5MBF,,
+UCB096,,,,,,,,,,,,,,
+UCB097,,Mahi Mahi,12/10/16,not specified,Tokyo Fish Market,12/10/16,993.4,213,2/13/17,2/13/17,86400,S5MBF,,
+UCB098,,Coho Salmon Fillet,2/14/17,Alaska,Tokyo Fish Market,2/14/17,580.6,155.5,2/16/17,2/16/17,86400,S5MBF,,
+UCB099,,Wild King Salmon,2/14/17,local,Tokyo Fish Market,2/14/17,1012,280.6,2/21/17,2/21/17,86400,S5MBF,,
+UCB100,,Halibut,2/19/17,local,SF Fish Market,2/19/17,741.62,175.6,2/22/17,2/22/17,86400,S5MBF,,
+UCB101,,Ling Cod,1/31/17,Oregon,Monterrey Fish Market,1/31/17,502.8,102.4,2/23/17,2/23/17,86400,S5MBF,,
+UCB102,,Nori Seaweed,,,,,,,,,,,,

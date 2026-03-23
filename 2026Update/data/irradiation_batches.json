@@ -1,0 +1,27 @@
+{
+  "_description": "Irradiation batch definitions for NAA. Add new batches here.",
+  "batches": {
+    "ucdavis_triga_201911": {
+      "name": "UC Davis TRIGA Nov 2019 (Fish)",
+      "irr_start": "2019-11-08 09:14:00",
+      "irr_stop": "2019-11-08 10:14:00",
+      "flux_thermal": 2e11,
+      "flux_fast": 1e11,
+      "flux_fast_confidence": "estimated",
+      "facility": "UC Davis TRIGA"
+    },
+    "ucdavis_triga_202010_lab7": {
+      "name": "UC Davis TRIGA Oct 2020 (Lab 7)",
+      "irr_start": "2020-10-11 15:53:00",
+      "irr_stop": "2020-10-11 15:53:30",
+      "flux_thermal": 4.6e12,
+      "flux_fast": 1e11,
+      "flux_fast_confidence": "estimated",
+      "facility": "UC Davis TRIGA"
+    }
+  },
+  "defaults": {
+    "match_max_delay_days": 90,
+    "container_type": "polyethylene_vial"
+  }
+}

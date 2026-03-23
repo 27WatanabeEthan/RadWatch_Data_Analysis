@@ -1,0 +1,78 @@
+{
+  "spectra_files": {
+    "spec24h": {
+      "path": "/home/dani/Documents/Spectral Analysis Agentic Folder/2026Update/data/ucb1901-24hr.Spe",
+      "sha256": "b5a96e9f9f4e89ce552a767dc33d2a801695f67aa790c909908f3c68478ed56d"
+    },
+    "spec30": {
+      "path": "/home/dani/Documents/Spectral Analysis Agentic Folder/2026Update/data/ucb1901-30min.Spe",
+      "sha256": "211e4b1612a601ff11136d6194061fe7b6b977c74f9a8a099108fcccd79410d0"
+    },
+    "spec3h": {
+      "path": "/home/dani/Documents/Spectral Analysis Agentic Folder/2026Update/data/ucb1901-3hr.Spe",
+      "sha256": "3801e4de54643e246728150289fab44eafc6314470d739ab856a1a4f3515237a"
+    }
+  },
+  "background_file": {
+    "path": "/home/dani/Documents/Spectral Analysis Agentic Folder/2026Update/data/Background_Spectrum_12_20_19.Spe",
+    "sha256": "dd7f6eca6dfaea82607c434860dafde85c7823e0e8ab0d773b65687c6f0e9b83"
+  },
+  "config": {
+    "cal_source": "all_embedded",
+    "grid_align": "bg_to_sample",
+    "cal_mode": "transfer_from_bg",
+    "rebin_mode": "like_background",
+    "cal_enable": true,
+    "cal_reset_existing": true,
+    "cal_fit_energies": [
+      511.0,
+      1460.82,
+      2614.51
+    ],
+    "cal_optional_energies": [
+      661.7,
+      1368.6,
+      2754.0
+    ],
+    "cal_anchor_tol_keV": -1.0,
+    "cal_poly_order": "auto",
+    "cal_max_poly_order": 3,
+    "cal_min_snr": 6.0,
+    "cal_xmin_kev": 400.0,
+    "cal_gain_range": [
+      0.3,
+      10.0
+    ],
+    "cal_de_max": 25.0,
+    "cal_kernel_center": 3700.0,
+    "cal_kernel_width": 10.0,
+    "cal_kernel_fwhm": 5.0,
+    "cal_rebin_factor": 1,
+    "cal_fail_policy": "raise",
+    "cal_gain_consistency_max_spread": 0.15,
+    "bg_zero_pad_warnings": false,
+    "peakfinder_snr": 2.5,
+    "peakfinder_find_raw": true,
+    "lower_energy": 50.0,
+    "upper_energy": 3000.0,
+    "delta_e": 5.0,
+    "methods": [
+      "PF"
+    ],
+    "sideband_sub_type": 1,
+    "sideband_verbose": false,
+    "interp_sub_type": 1,
+    "interp_poly_degree": 2,
+    "interp_verbose": false,
+    "count_round_counts": true,
+    "count_repair_uncs_with_sqrtN": true,
+    "count_drop_nonpositive": true
+  },
+  "_extraction_time_s": 141.3,
+  "_cache": {
+    "fingerprint": "919e8bef9ab3bdd8a398acebc90e9733800f02ff1f068438bc6c498ca82bb1c1",
+    "pkl_file": "peaks_919e8bef9ab3bdd8.pkl",
+    "pkl_size_mb": 5.5,
+    "save_time_s": 0.46
+  }
+}

@@ -1,0 +1,10 @@
+dataset,file_path,purpose,notes
+lab7,UCB NAA TEST DATA/lab7/EXP7_DATA.xlsx,spectra+peaks+metadata,"4 sheets: Information, Sample 1, Sample 2, Spectra"
+lab7,UCB NAA TEST DATA/lab7/IMG_7569.jpg,ground_truth,Assay report Sample 1 (2024-04-02)
+lab7,UCB NAA TEST DATA/lab7/IMG_7570.jpg,ground_truth,Assay report Sample 2 (2024-04-09)
+lab7,UCB NAA TEST DATA/lab7/image.png,calibration,Detector calibration data (Eu-152/Am-241/Th-228/Ba-133)
+lab11,UCB NAA TEST DATA/Lab_11__Neutron_Activation_export/NAA data.xlsx,spectra+metadata,Raw channel counts + metadata in adjacent columns
+lab11,UCB NAA TEST DATA/Lab_11__Neutron_Activation_export/Chem 146 - Lab 11 Handout NAA.docx,reference,Lab handout with equations and procedures
+lab11,UCB NAA TEST DATA/Lab_11__Neutron_Activation_export/5_NAA.pptx,reference,Lecture slides on NAA
+fish2019,data/ucb19*.Spe,spectra,ORTEC .Spe format - existing pipeline path
+fish2019,data/2019_NAA_eff_calibration_parameters.json,efficiency,Degree-4 polynomial from 3-salt calibration
